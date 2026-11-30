@@ -200,7 +200,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
           {/* Price + badges */}
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <p className="text-3xl font-bold text-slate-900">
-              {displayPrice ? <>{displayPrice}{refText && <span className="text-slate-500 text-lg font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
+              {displayPrice ? <>{displayPrice}{refText && <span className="hidden sm:inline text-slate-500 text-lg font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
               {listing.type && (

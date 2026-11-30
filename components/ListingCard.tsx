@@ -83,7 +83,7 @@ export default function ListingCard({ listing, priority = false }: Props) {
         )}
         {/* Price */}
         <p className="text-lg font-bold text-slate-900 mb-1">
-          {displayPrice ? <>{displayPrice}{refText && <span className="text-slate-500 text-sm font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-sm font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
+          {displayPrice ? <>{displayPrice}{refText && <span className="hidden sm:inline text-slate-500 text-sm font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-sm font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
         </p>
 
         {/* Title */}

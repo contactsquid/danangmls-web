@@ -33,9 +33,10 @@ export function locationLine(l: Listing, lang: Lang, t: Translations): string {
 function popupPrice(l: Listing, lang: Lang): string {
   if (!l.price) return '';
   const main = mainPrice(l.price, l.forSale, lang);
-  if (!main) return convertPrice(l.price, lang);
+  if (!main) return esc(convertPrice(l.price, lang));
   const ref = refPrice(l.price, l.forSale, lang);
-  return ref ? `${main}  ${ref}` : main;
+  // The reference price is hidden on phones (.ref in globals.css).
+  return ref ? `${esc(main)}  <span class="ref">${esc(ref)}</span>` : esc(main);
 }
 
 /** The small listing card shown when a pin is clicked. */
@@ -44,7 +45,7 @@ export function popupHtml(l: Listing, lang: Lang, t: Translations): string {
   const bl = bedroomsLabel(l.type, l.bedrooms, t);   // Studio / 3 BR / none for land
   const beds = bl ? `🛏 ${esc(bl)} · ` : '';
   return `<a href="${esc(listingHref(l.slug, lang))}">${img}<div class="b">`
-    + `<div class="p">${esc(popupPrice(l, lang))}</div>`
+    + `<div class="p">${popupPrice(l, lang)}</div>`
     + `<div class="t">${esc(localizedTitle(l, lang))}</div>`
     + `<div class="m">${beds}${esc(locationLine(l, lang, t))}</div></div></a>`;
 }
