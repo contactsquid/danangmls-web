@@ -84,6 +84,13 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
   const [foreignOnly, setForeignOnly] = useState(initialForeign);
   // A shared ?view=map link opens on the map. Read hydration-safely: the server
   // (and the first client render) always see list view.
+  // Phones: price filter labels drop the bracketed USD amount, e.g. "13 million ($500)" -> "13 million".
+  const narrow = useSyncExternalStore(
+    cb => { const m = window.matchMedia('(max-width: 639px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
+    () => window.matchMedia('(max-width: 639px)').matches,
+    () => false,
+  );
+  const pl = (s: string) => (narrow ? s.replace(/\s*\([^)]*\)\s*$/, '') : s);
   const urlWantsMap = useSyncExternalStore(
     () => () => {},
     () => new URLSearchParams(window.location.search).get('view') === 'map',
@@ -287,17 +294,17 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
             className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
             <option value="">{t.anyPrice}</option>
             {mode === 'rent' ? <>
-              <option value="u500">{t.under500}</option>
-              <option value="500">{t.r500}</option>
-              <option value="1000">{t.r1000}</option>
-              <option value="2000">{t.r2000}</option>
-              <option value="3000">{t.r3000}</option>
+              <option value="u500">{pl(t.under500)}</option>
+              <option value="500">{pl(t.r500)}</option>
+              <option value="1000">{pl(t.r1000)}</option>
+              <option value="2000">{pl(t.r2000)}</option>
+              <option value="3000">{pl(t.r3000)}</option>
             </> : <>
-              <option value="u100k">{t.under100k}</option>
-              <option value="100k">{t.s100k}</option>
-              <option value="300k">{t.s300k}</option>
-              <option value="500k">{t.s500k}</option>
-              <option value="1m">{t.s1m}</option>
+              <option value="u100k">{pl(t.under100k)}</option>
+              <option value="100k">{pl(t.s100k)}</option>
+              <option value="300k">{pl(t.s300k)}</option>
+              <option value="500k">{pl(t.s500k)}</option>
+              <option value="1m">{pl(t.s1m)}</option>
             </>}
           </select>
 
