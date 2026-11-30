@@ -231,24 +231,23 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
     <div id="listings" className="scroll-mt-20">
       {/* Search + Filters */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-6">
-        {/* Search. The language control lived here for a day; it moved to the header
-            once that showed a flag and the language's own name, so there is no longer
-            a reason to hold width open beside the field. */}
-        <div className="relative mb-3">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            type="text"
-            placeholder={t.searchPlaceholder}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
-
         {/* Filter row */}
         <div className="flex flex-wrap gap-2 items-center">
+          {/* Search: compact, shares the filter row (was a full-width row of its own). */}
+          <div className="relative w-full sm:w-52">
+            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchPlaceholder}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
           {/* City: this site's city by default; another city leaves for its page (lib/cityJump.ts). */}
           <select value={SITE_CITY} aria-label={CITY_LABEL[lang] ?? CITY_LABEL.en}
             onChange={e => { if (e.target.value !== SITE_CITY) window.location.href = cityJumpUrl(e.target.value, mode, lang); }}
