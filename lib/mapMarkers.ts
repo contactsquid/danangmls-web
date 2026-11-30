@@ -6,6 +6,7 @@ import type { Translations } from './translations';
 import { PIN_ICONS, pinKind } from './geo/pinIcon';
 import { shortPrice } from './geo/shortPrice';
 import { bedroomsLabel } from './propertyTypes';
+import { mainPrice, refPrice } from './appPrice';
 import { convertPrice, localizeDistrict, localizedTitle } from './price';
 import { listingHref } from './facets';
 
@@ -29,13 +30,21 @@ export function locationLine(l: Listing, lang: Lang, t: Translations): string {
     : t.mapApprox(localizeDistrict(l.district, lang));
 }
 
+function popupPrice(l: Listing, lang: Lang): string {
+  if (!l.price) return '';
+  const main = mainPrice(l.price, l.forSale, lang);
+  if (!main) return convertPrice(l.price, lang);
+  const ref = refPrice(l.price, l.forSale, lang);
+  return ref ? `${main}  ${ref}` : main;
+}
+
 /** The small listing card shown when a pin is clicked. */
 export function popupHtml(l: Listing, lang: Lang, t: Translations): string {
   const img = l.images[0] ? `<img src="${esc(l.images[0])}" alt="" loading="lazy">` : '';
   const bl = bedroomsLabel(l.type, l.bedrooms, t);   // Studio / 3 BR / none for land
   const beds = bl ? `🛏 ${esc(bl)} · ` : '';
   return `<a href="${esc(listingHref(l.slug, lang))}">${img}<div class="b">`
-    + `<div class="p">${esc(l.price ? convertPrice(l.price, lang) : '')}</div>`
+    + `<div class="p">${esc(popupPrice(l, lang))}</div>`
     + `<div class="t">${esc(localizedTitle(l, lang))}</div>`
     + `<div class="m">${beds}${esc(locationLine(l, lang, t))}</div></div></a>`;
 }

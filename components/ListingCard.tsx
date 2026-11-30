@@ -8,6 +8,7 @@ import ForeignEligibleBadge from './ForeignEligibleBadge';
 import { Listing } from '@/lib/types';
 import { useLanguage } from './LanguageProvider';
 import { forLang } from '@/lib/translations';
+import { mainPrice, refPrice } from '@/lib/appPrice';
 import { convertPrice, localizeType, localizeDistrict, localizedAltPrefix, firstImageAltPrefix, localizedTitle } from '@/lib/price';
 import { listingFieldHref, facetUrl, FOREIGN_FACET, listingHref } from '@/lib/facets';
 
@@ -53,7 +54,8 @@ export default function ListingCard({ listing, priority = false }: Props) {
   const bedsLabel = bedroomsLabel(listing.type, listing.bedrooms, t);
   // The facet a bedrooms chip links to: 'studio' for a studio apartment.
   const bedsKey = bedsLabel === t.studio ? 'studio' : String(listing.bedrooms);
-  const displayPrice = listing.price ? convertPrice(listing.price, lang) : listing.price;
+  const displayPrice = listing.price ? (mainPrice(listing.price, listing.forSale, lang) ?? convertPrice(listing.price, lang)) : listing.price;
+  const refText = listing.price ? refPrice(listing.price, listing.forSale, lang) : '';
   const altPrefix = localizedAltPrefix(
     { bedrooms: listing.bedrooms, type: listing.type, district: listing.district, forSale: listing.forSale },
     lang,
@@ -81,7 +83,7 @@ export default function ListingCard({ listing, priority = false }: Props) {
         )}
         {/* Price */}
         <p className="text-lg font-bold text-slate-900 mb-1">
-          {displayPrice || <span className="text-slate-400 text-sm font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
+          {displayPrice ? <>{displayPrice}{refText && <span className="text-slate-500 text-sm font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-sm font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
         </p>
 
         {/* Title */}

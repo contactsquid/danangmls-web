@@ -15,6 +15,7 @@ import AgentContact from './AgentContact';
 import { isBelowServiceFloor, isApprovedAgent, AGENCY_PHONE, displayAgentName } from '@/lib/agentContact';
 import type { Listing } from '@/lib/types';
 import { forLang } from '@/lib/translations';
+import { mainPrice, refPrice } from '@/lib/appPrice';
 import { convertPrice, localizeType, localizeDistrict, localizedAltPrefix, firstImageAltPrefix, localizedTitle, localizedText } from '@/lib/price';
 import { getDistrict, districtCopy } from '@/lib/districts';
 import { getListingNote } from '@/lib/listingNotes';
@@ -94,7 +95,8 @@ export default function ListingDetail({ listing, archived = false, similarListin
     : localizedTitle(listing, lang);
   // localizedText is vi-identical (vi_text || text) and adds ko/ru.
   const sourceText   = localizedText(listing, lang);
-  const displayPrice = listing.price ? convertPrice(listing.price, lang) : listing.price;
+  const displayPrice = listing.price ? (mainPrice(listing.price, listing.forSale, lang) ?? convertPrice(listing.price, lang)) : listing.price;
+  const refText = listing.price ? refPrice(listing.price, listing.forSale, lang) : '';
 
   // Approved agents are DanangMLS's own people (Blake, his wife, staff). Their
   // listings carry the AGENCY line rather than a scraped number, so they get the
@@ -198,7 +200,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
           {/* Price + badges */}
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <p className="text-3xl font-bold text-slate-900">
-              {displayPrice || <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
+              {displayPrice ? <>{displayPrice}{refText && <span className="text-slate-500 text-lg font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
               {listing.type && (
