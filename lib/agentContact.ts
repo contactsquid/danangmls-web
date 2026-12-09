@@ -15,7 +15,8 @@ import { ruPlural, type Lang } from './translations';
 
 const VND_RATE = 26300;                       // matches lib/price.ts
 const SERVICE_FLOOR_VND = 30_000_000;         // Blake's monthly floor (25M -> 30M, 2026-11-27)
-const SERVICE_FLOOR_USD = SERVICE_FLOOR_VND / VND_RATE;   // ≈ $1,141
+// Floored: sheet prices for 30M VND are stored as "$1,140" (rounded down), so an exact 1,140.68 wrongly put them below the floor.
+const SERVICE_FLOOR_USD = Math.floor(SERVICE_FLOOR_VND / VND_RATE);   // $1,140
 
 /**
  * Normalises a Vietnamese mobile number to its 9 local digits ("905897639"),
