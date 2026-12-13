@@ -238,12 +238,13 @@ const BUILDING_SEO_VI: Record<string, BuildingSeoVi> = {
   },
   'Panoma': {
     blurb: [
-      'Panoma (còn gọi là Sun Cosmo Residence) nằm bên bờ sông Hàn phía Ngũ Hành Sơn, hiện là tòa có nhiều tin đăng nhất trên DanangMLS, nên bạn có nhiều lựa chọn căn trong cùng một địa chỉ.',
+      'Panoma 1 và Panoma 2 là hai tòa của dự án Sun Cosmo Residence, nằm cạnh nhau trên đường Phạm Hữu Kính, bên bờ sông Hàn phía Ngũ Hành Sơn. Mọi người thường gọi tắt là Panoma. Đây hiện là dự án có nhiều tin đăng nhất trên DanangMLS, nên bạn có nhiều lựa chọn căn trong cùng một địa chỉ.',
       'Chủ yếu là căn 1 phòng ngủ và 2 phòng ngủ, kèm khá nhiều căn studio. Giá thuê hiện khoảng 532–2.090 USD mỗi tháng, phổ biến quanh mức 950 USD. Tất cả tin đăng tại đây đều là căn hộ.',
       'Tin đăng ở đây thường nhắc tới hồ bơi, phòng gym và view sông. Đa số căn cho thuê full nội thất, có sẵn bếp, máy lạnh, máy giặt và wifi, chỉ việc xách vali vào ở. Bạn có thể so sánh các căn bên dưới theo số phòng ngủ, diện tích và giá thuê; tin đăng được môi giới địa phương cập nhật hằng ngày.',
     ],
     faq: [
       { q: 'Giá thuê căn hộ tại Panoma khoảng bao nhiêu?', a: 'Các tin đăng hiện có giá khoảng **532–2.090 USD** mỗi tháng, phổ biến quanh **950 USD**, tùy diện tích và hướng nhìn.' },
+      { q: 'Panoma và Sun Cosmo Residence có phải là một không?', a: 'Đúng vậy. **Panoma 1** và **Panoma 2** là hai tòa của dự án **Sun Cosmo Residence**. Môi giới dùng cả hai tên, nên trang này gộp tin đăng của cả hai tòa.' },
       { q: 'Panoma nằm ở đâu?', a: 'Tại **quận Ngũ Hành Sơn**, Đà Nẵng. Bạn có thể xem trang của quận để thấy toàn bộ tin đăng trong khu vực.' },
       { q: 'Căn hộ tại Panoma có mấy phòng ngủ?', a: 'Chủ yếu là căn 1 phòng ngủ và 2 phòng ngủ, kèm khá nhiều căn studio.' },
       { q: 'Căn hộ tại Panoma có sẵn nội thất không?', a: 'Đa số cho thuê **full nội thất**, có sẵn bếp, máy lạnh, máy giặt và wifi. Một số căn cho thuê nhà trống với giá thấp hơn, tin đăng có ghi rõ.' },
@@ -372,12 +373,13 @@ const BUILDING_SEO: Record<string, BuildingSeo> = {
   'Panoma': {
     district: 'Ngu Hanh Son',
     blurb: [
-      'Panoma (also called Sun Cosmo Residence) sits on the Ngu Hanh Son side of the Han River, and it is the busiest building on this site — usually the widest choice of units in one address.',
+      'Panoma 1 and Panoma 2 are the two towers of Sun Cosmo Residence, side by side on Pham Huu Kinh on the Ngu Hanh Son side of the Han River. Most people just say Panoma, and it is the busiest building on this site — usually the widest choice of units in one address.',
       'Current listings are one- and two-bedroom units, with a good supply of studios. Rents run from around $532 to $2,090 a month, with the typical unit near $950 — every unit listed here is an apartment rather than a house or villa.',
       'Listings mention a pool, a gym and river outlooks, and most are let fully furnished with kitchen appliances, air conditioning, a washing machine and wifi already in place. Compare the current apartments below by bedrooms, size and monthly price; a single building turns over a limited number of units, so it is worth checking back.',
     ],
     faq: [
       { q: 'How much is an apartment for rent at Panoma?', a: 'Current listings run from about **$532** to **$2,090** per month, with the typical unit around **$950**. Smaller layouts sit at the lower end.' },
+      { q: 'Is Panoma the same as Sun Cosmo Residence?', a: 'Yes. **Panoma 1** and **Panoma 2** are the two towers of **Sun Cosmo Residence**. Agents use either name, so this page lists both towers together.' },
       { q: 'Where is Panoma in Da Nang?', a: 'In **Ngu Hanh Son**. See the Ngu Hanh Son page for everything currently available across that district.' },
       { q: 'How many bedrooms do Panoma apartments have?', a: 'Listings are one- and two-bedroom units, with a good supply of studios. Every unit listed at Panoma is an apartment.' },
       { q: 'Are Panoma apartments furnished?', a: 'Generally yes — most are let **fully furnished** with kitchen appliances, air conditioning, a washing machine and wifi. The listing states which.' },
