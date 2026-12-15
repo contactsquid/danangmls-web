@@ -18,7 +18,7 @@ import type { Lang } from '@/lib/translations';
 
 const initial: ListingActionState = {};
 
-// Mirrors MAX_PHOTO_BYTES in app/account/listings/actions.ts + the extension
+// Mirrors MAX_PHOTO_BYTES in app/(en)/account/listings/actions.ts + the extension
 // allowlist backing extensionFor() in lib/r2.ts. Checked here too so bad
 // files never reach the server action — with up to 10 photos in one
 // multipart body, it's easy to trip next.config.ts's serverActions

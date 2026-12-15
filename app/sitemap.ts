@@ -31,7 +31,7 @@ export default async function sitemap() {
 
   // Agent profiles. Only the ones that are worth crawling: a sitemap listing
   // URLs that the page itself marks noindex sends a contradictory signal, so the
-  // filter here mirrors the isThin() rule in app/agent/[slug]/page.tsx exactly.
+  // filter here mirrors the isThin() rule in app/(en)/agent/[slug]/page.tsx exactly.
   const agents = await getAgentProfiles();
   const agentCounts = await getAgentListingCounts(agents);
   // Both languages, since a profile is published at /agent/<slug> AND

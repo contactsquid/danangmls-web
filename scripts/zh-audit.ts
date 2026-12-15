@@ -44,25 +44,36 @@ const BRANDS: string[] = [
   'VND', 'USD', 'CNY',
   // Service providers named in the privacy policy (company/product names).
   'Vercel', 'Supabase', 'Cloudflare',
+  // The standard loanword for browser cookies in Chinese privacy policies.
+  'Cookie',
+];
+// Distinctive developer/project brands used on their own in zh copy (not generic words).
+const BRAND_TOKENS: string[] = [
+  'FPT', // FPT Corporation: "FPT 城开发区", "FPT 大学" in the Ngu Hanh Son district copy
 ];
 // Extra building/project names that are English in the source data but are not
 // in lib/buildingDefs.ts. Extend as the worklist shows them.
 const EXTRA_BUILDINGS: string[] = ['Sun Cosmo', 'Monarchy'];
+// Vietnamese place names kept in Latin script (ruling) that are not wards in lib/neighborhoods.ts.
+const EXTRA_PLACES: string[] = ['Tuyên Sơn']; // Tuyên Sơn: Hai Chau riverside area, in the Masteri Rivera official name
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
 
 function loadNameAllowlist(): { names: string[]; counts: Record<string, number> } {
   const wards = Object.values(NEIGHBORHOODS).flat();
-  // Foreign-ownership building list: the badge tooltip names these ("FPT Plaza 已获批…").
+  // Foreign-ownership building list: the badge tooltip and buyer guide name these
+  // ("FPT Plaza 已获批…"). Names only: `search`/`officialName` hold generic words and
+  // English descriptions. Distinctive brand tokens are listed by hand in BRAND_TOKENS.
   const foreign = [
-    ...FOREIGN_APPROVED_BUILDINGS.flatMap((b) => [b.name, b.search, b.officialName]),
+    ...FOREIGN_APPROVED_BUILDINGS.map((b) => b.name),
     ...FOREIGN_NOT_APPROVED.map((b) => b.name),
-  ].filter((x): x is string => Boolean(x));
+    ...BRAND_TOKENS,
+  ];
   const buildings = [...POPULAR_BUILDINGS.map((b) => b.name), ...foreign];
   // coords.json streets are keyed "District|street name" (already diacritic-free, lowercase).
   const streets = Object.keys((coords as { streets: Record<string, unknown> }).streets).map((k) => k.split('|')[1]);
   const buildingCoords = Object.keys((coords as { buildings: Record<string, unknown> }).buildings);
-  const out = [...BRANDS, ...EXTRA_BUILDINGS, ...buildings, ...buildingCoords, ...wards, ...streets];
+  const out = [...BRANDS, ...EXTRA_BUILDINGS, ...EXTRA_PLACES, ...buildings, ...buildingCoords, ...wards, ...streets];
   return { names: out, counts: { brands: BRANDS.length, buildings: buildings.length + buildingCoords.length + EXTRA_BUILDINGS.length, wards: wards.length, streets: streets.length } };
 }
 
@@ -270,8 +281,9 @@ async function main() {
     const furniture: string[] = [];
     const listingEn: string[] = [];
     const seen = new Set<string>();
-    // Untranslated listing text echoes into <title>/meta on listing pages; keep it out of furniture.
-    const listingProbe = nodes.filter((n) => n.listing && isEnglish(n.text, allow) && !CJK.test(n.text)).filter((n) => n.text.length >= 12).map((n) => n.text.slice(0, 30));
+    // Listing text (translated or not) echoes into <title>/meta and attributes on listing pages:
+    // a head/attribute node that contains any listing node's opening (>= 12 chars) is listing text.
+    const listingProbe = nodes.filter((n) => n.listing && n.text.length >= 12).map((n) => n.text.slice(0, 30));
     for (const n of nodes) {
       if (!n.raw && !isEnglish(n.text, allow)) continue;
       if (!n.listing && n.where !== 'text' && listingProbe.some((p) => n.text.includes(p))) n.listing = true;

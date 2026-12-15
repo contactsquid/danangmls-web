@@ -1,7 +1,8 @@
 'use client';
 
-// Last-resort boundary: only fires if the root layout itself throws, which
-// app/error.tsx can't catch (it renders *inside* the root layout). Must
+// Last-resort boundary: only fires if a root layout itself throws (one per
+// language: app/(en)/layout.tsx, app/zh/layout.tsx, ...), which the error.tsx
+// beside it can't catch (it renders *inside* that root layout). Must
 // supply its own <html>/<body> since the layout is being replaced. Deliberately
 // minimal — this path should be rare — but bilingual, since Supabase's own
 // send-one-template-per-event limitation already established the pattern of a

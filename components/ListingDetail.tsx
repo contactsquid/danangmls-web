@@ -161,7 +161,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
               vi: 'Tin đăng này không còn hiệu lực',
               ko: '이 매물은 더 이상 제공되지 않습니다',
               ru: 'Это объявление больше не актуально',
-              zh: '该房源已下架',
+              zh: '该房源已失效',
             }, lang)}
           </p>
           <p className="leading-relaxed">
@@ -170,7 +170,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
               vi: 'Bất động sản này đã rút khỏi thị trường. Thông tin bên dưới được lưu lại để bạn tham khảo; bạn có thể xem các tin tương tự ở cuối trang hoặc toàn bộ tin đang đăng.',
               ko: '이 매물은 현재 거래가 종료되었습니다. 아래 정보는 참고용으로 보관되어 있습니다. 비슷한 매물은 아래에서, 현재 가능한 매물은 전체 목록에서 확인하세요.',
               ru: 'Объект снят с рынка. Информация ниже сохранена для справки — посмотрите похожие объекты ниже или весь актуальный список.',
-              zh: '这套房子已不在租售。以下信息仅供参考，可以往下看相似房源，或查看全部在线房源。',
+              zh: '该房源已下架，以下信息仅供参考。可以往下查看相似房源，或浏览全部在线房源。',
             }, lang)}
           </p>
           {historyHref && (
@@ -446,7 +446,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 rel="noopener noreferrer"
                 className="font-semibold underline hover:text-amber-700"
               >
-                {forLang({ en: 'Read our guide before you proceed →', vi: 'Đọc hướng dẫn trước khi giao dịch →', ko: '진행하기 전에 안내를 읽어보세요 →', ru: 'Прочитайте наш гид, прежде чем продолжить →', zh: '下一步之前，请先看我们的指南 →' }, lang)}
+                {forLang({ en: 'Read our guide before you proceed →', vi: 'Đọc hướng dẫn trước khi giao dịch →', ko: '진행하기 전에 안내를 읽어보세요 →', ru: 'Прочитайте наш гид, прежде чем продолжить →', zh: '继续之前，请先阅读我们的指南 →' }, lang)}
               </a>
             </p>
           </div>

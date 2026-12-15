@@ -20,11 +20,12 @@ function koAmount(n: number): string {
 
 /** Chinese reading of a dong amount in 万 (10k) and 亿 (100M), no space or comma: 1300万 / 52亿 / 5.26亿. */
 function zhAmount(vnd: number, rent: boolean): string {
-  // Rents of 1亿 and up read in 亿 like sale prices (1.1亿, not 11000万).
-  if (rent && vnd < 1e8) return `${Math.round(vnd / 500000) * 50}万`;
+  // Round in 万 first (rent to the nearest 50万), then pick the unit:
+  // anything that rounds to 10000万 or more reads in 亿 (1.1亿, never 11000万 or 10000万).
+  const wan = rent ? Math.round(vnd / 500000) * 50 : Math.round(vnd / 1e4);
+  if (wan < 10_000) return `${wan}万`;
   if (vnd >= 1e9) return `${Math.round(vnd / 1e8)}亿`;
-  if (vnd >= 1e8) return `${Math.round(vnd / 1e6) / 100}亿`;
-  return `${Math.round(vnd / 1e4)}万`;
+  return `${Math.round(vnd / 1e6) / 100}亿`;
 }
 
 /** Main price in dong: en "13 million", vi "12,5 triệu", ko "1,000만 동/월", ru "10 млн донгов/мес.". */

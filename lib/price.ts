@@ -333,9 +333,13 @@ function krwFormat(krw: number): string {
 
 // Chinese reads yuan in 万 (10k): ¥80.4万 / ¥3,350. No space before the unit.
 export function cnyFormat(cny: number): string {
-  if (cny >= 100_000_000) return `¥${Math.round(cny / 10_000_000) / 10}亿`;
-  if (cny >= 10_000) return `¥${Math.round(cny / 1000) / 10}万`;
-  return `¥${(Math.round(cny / 10) * 10).toLocaleString('en-US')}`;
+  // Round first, then pick the unit, so ¥9,996 reads ¥1万 (not ¥10,000) and
+  // ¥99,999,600 reads ¥1亿 (not ¥10000万).
+  const yuan = Math.round(cny / 10) * 10;
+  const wan = Math.round(cny / 1000) / 10;
+  if (wan >= 10_000) return `¥${Math.round(cny / 10_000_000) / 10}亿`;
+  if (yuan >= 10_000) return `¥${wan}万`;
+  return `¥${yuan.toLocaleString('en-US')}`;
 }
 
 function rubFormat(rub: number): string {

@@ -12,6 +12,9 @@ import { translations } from './translations';
 test('zh rents of 1亿 and up read in 亿', () => {
   assert.equal(mainPrice('$4,200/month', false, 'zh'), '1.1亿越南盾/月');
   assert.equal(mainPrice('$1,700/month', false, 'zh'), '4450万越南盾/月');
+  // Just under 1亿 dong rounds up to it: 1亿, never 10000万.
+  assert.equal(mainPrice('$3,800/month', false, 'zh'), '1亿越南盾/月');
+  assert.equal(mainPrice('$3,802', true, 'zh'), '9999万越南盾');
 });
 
 test('cnyFormat: comma-grouped under 1万, 万 up to 1亿, 亿 above', () => {
@@ -20,6 +23,9 @@ test('cnyFormat: comma-grouped under 1万, 万 up to 1亿, 亿 above', () => {
   assert.equal(cnyFormat(99_990_000), '¥9999万');
   assert.equal(cnyFormat(100_000_000), '¥1亿');
   assert.equal(cnyFormat(256_000_000), '¥2.6亿');
+  // Rounded before the unit is chosen: never ¥10,000 or ¥10000万.
+  assert.equal(cnyFormat(9_996), '¥1万');
+  assert.equal(cnyFormat(99_999_600), '¥1亿');
 });
 
 test('convertPrice zh: ranges join with – and no spaces; no amount reads 价格面议', () => {

@@ -19,7 +19,7 @@ import type { Listing } from '@/lib/types';
 
 const initial: ListingActionState = {};
 
-// Mirrors MAX_PHOTO_BYTES in app/account/listings/actions.ts + the extension
+// Mirrors MAX_PHOTO_BYTES in app/(en)/account/listings/actions.ts + the extension
 // allowlist backing extensionFor() in lib/r2.ts — see ListingForm.tsx for why
 // this also needs a client-side check, not just the server action's.
 

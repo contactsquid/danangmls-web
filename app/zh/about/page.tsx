@@ -26,7 +26,7 @@ export default function ZhAboutPage() {
         <h2 className="text-lg font-semibold text-slate-800 mt-8 mb-2">覆盖区域</h2>
         <p className="text-slate-600 leading-relaxed mb-4">
           我们覆盖岘港所有区域：海洲、清溪、山茶、五行山、锦丽、莲沼，以及郊区的和荣，还有邻近的会安。
-          从美溪海滩和安上一带的海景公寓，到家庭住宅、联排住宅、别墅和土地，都能在这里找到。
+          从美溪海滩和 An Thuong 一带的海景公寓，到家庭住宅、联排住宅、别墅和土地，都能在这里找到。
         </p>
         <h2 className="text-lg font-semibold text-slate-800 mt-8 mb-2">联系我们</h2>
         <p className="text-slate-600 leading-relaxed">

@@ -179,7 +179,7 @@ const T = {
 const DISTRICT: Record<string, Record<string, string>> = {
   vi: { 'Hai Chau': 'Hải Châu', 'Son Tra': 'Sơn Trà', 'Ngu Hanh Son': 'Ngũ Hành Sơn', 'Thanh Khe': 'Thanh Khê', 'Cam Le (Hoa Xuan)': 'Cẩm Lệ (Hòa Xuân)' },
   ko: { 'Hai Chau': '하이쩌우', 'Son Tra': '선짜', 'Ngu Hanh Son': '응우한선', 'Thanh Khe': '타인케', 'Cam Le (Hoa Xuan)': '깜레(호아쑤언)' },
-  zh: { 'Hai Chau': '海洲', 'Son Tra': '山茶', 'Ngu Hanh Son': '五行山', 'Thanh Khe': '清溪', 'Cam Le (Hoa Xuan)': '锦丽（和春）' },
+  zh: { 'Hai Chau': '海洲', 'Son Tra': '山茶', 'Ngu Hanh Son': '五行山', 'Thanh Khe': '清溪', 'Cam Le (Hoa Xuan)': '锦丽（Hoa Xuan）' },
   ru: {},
 };
 const MONTH: Record<string, Record<string, string>> = {
@@ -206,8 +206,11 @@ const OFFICIAL: Record<string, Record<string, string>> = {
   },
   zh: {
     'Apartment buildings on lots B4-1 & B4-2, Han River tourism zone': '韩江旅游区 B4-1、B4-2 地块公寓楼',
-    'New Town commercial & sports urban area': 'New Town 商业体育新城区',
-    'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Tuyên Sơn 高层公寓（原 The Estuary）',
+    'New Town commercial & sports urban area': '新城商业体育城区',
+    'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Tuyên Sơn 高层公寓（原河口公寓项目）',
+    'FPT City Da Nang': '岘港 FPT 城',
+    'Tháp Vườn': '花园塔',
+    'P.A Tower': 'P.A 大厦',
   },
 };
 const SOURCE: Record<string, Record<string, string>> = {
