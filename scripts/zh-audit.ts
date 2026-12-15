@@ -195,11 +195,11 @@ async function agentNamesFromSource(): Promise<string[]> {
   const url = envVar('NEXT_PUBLIC_SUPABASE_URL'); const key = envVar('NEXT_PUBLIC_SUPABASE_ANON_KEY');
   if (!url || !key) { console.log('WARN: no Supabase env; agent names only from rendered pages'); return []; }
   try {
-    const res = await fetch(`${url}/rest/v1/agent_public?select=display_name,workplace,listing_agent_name&limit=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const res = await fetch(`${url}/rest/v1/agent_public?select=display_name&limit=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    // display_name, plus the agent-entered workplace and sheet name: both are proper names.
-    const rows = (await res.json()) as { display_name?: string; workplace?: string; listing_agent_name?: string }[];
-    return rows.flatMap((r) => [r.display_name, r.workplace, r.listing_agent_name]).map((x) => (x ?? '').trim()).filter(Boolean);
+    // display_name only. workplace/bio are free text (agent-entered user data): never allowlisted;
+    // Task 7 marks them data-listing-text so they report as untranslated, not furniture.
+    return ((await res.json()) as { display_name?: string }[]).map((r) => (r.display_name ?? '').trim()).filter(Boolean);
   } catch (e) { console.log(`WARN: agent_public read failed (${(e as Error).message})`); return []; }
 }
 
@@ -263,7 +263,7 @@ async function main() {
     const listingEn: string[] = [];
     const seen = new Set<string>();
     // Untranslated listing text echoes into <title>/meta on listing pages; keep it out of furniture.
-    const listingProbe = nodes.filter((n) => n.listing && isEnglish(n.text, allow) && !CJK.test(n.text)).map((n) => n.text.slice(0, 30));
+    const listingProbe = nodes.filter((n) => n.listing && isEnglish(n.text, allow) && !CJK.test(n.text)).filter((n) => n.text.length >= 12).map((n) => n.text.slice(0, 30));
     for (const n of nodes) {
       if (!n.raw && !isEnglish(n.text, allow)) continue;
       if (!n.listing && n.where !== 'text' && listingProbe.some((p) => n.text.includes(p))) n.listing = true;
