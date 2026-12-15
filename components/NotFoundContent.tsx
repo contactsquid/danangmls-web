@@ -25,6 +25,24 @@ const COPY = {
     heading: (mode: 'rent' | 'sale') =>
       mode === 'sale' ? 'Bất động sản đang bán' : 'Nhà đang cho thuê',
   },
+  ko: {
+    h1: '404: 페이지를 찾을 수 없습니다',
+    body: (mode: 'rent' | 'sale') =>
+      mode === 'sale'
+        ? '이 매물은 더 이상 없습니다. 다낭 부동산 시장은 빠르게 움직이니 아래 검색으로 다른 매물을 찾아보세요.'
+        : '이 매물은 더 이상 없습니다. 다낭 임대 매물은 금방 나가니 아래 검색으로 다른 집을 찾아보세요.',
+    heading: (mode: 'rent' | 'sale') =>
+      mode === 'sale' ? '현재 매매 매물' : '현재 임대 매물',
+  },
+  ru: {
+    h1: '404: страница не найдена',
+    body: (mode: 'rent' | 'sale') =>
+      mode === 'sale'
+        ? 'Этого объекта больше нет в продаже. Рынок недвижимости Дананга меняется быстро — воспользуйтесь поиском ниже, чтобы найти другой вариант.'
+        : 'Этого объявления больше нет. Аренда в Дананге уходит быстро — воспользуйтесь поиском ниже, чтобы найти другое жильё.',
+    heading: (mode: 'rent' | 'sale') =>
+      mode === 'sale' ? 'Объекты в продаже' : 'Жильё в аренду',
+  },
   zh: {
     h1: '404：页面不存在',
     body: (mode: 'rent' | 'sale') =>
@@ -51,8 +69,8 @@ export default function NotFoundContent({ rentals, forSale }: Props) {
   // the wrong grid and can navigate via the header — not a hard error.
   const isForSale = /(^|-)for-sale(-|$)/i.test(slug);
   const mode: 'rent' | 'sale' = isForSale ? 'sale' : 'rent';
-  const isZh     = pathname === '/zh' || pathname.startsWith('/zh/');
-  const t        = isVi ? COPY.vi : isZh ? COPY.zh : COPY.en;
+  const prefix   = pathname.split('/')[1];
+  const t        = isVi ? COPY.vi : prefix === 'zh' || prefix === 'ko' || prefix === 'ru' ? COPY[prefix] : COPY.en;
 
   const listings  = mode === 'sale' ? forSale : rentals;
   const types     = [...(mode === 'sale' ? SALE_TYPES : RENT_TYPES)];

@@ -67,10 +67,16 @@ export default async function sitemap() {
     ...facetsWithInventory(rentals).flatMap(f => [
       { url: `${BASE}${facetUrl('rent', 'en', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 },
       { url: `${BASE}${facetUrl('rent', 'vi', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 },
+      // zh facets are self-canonical (components/FacetPage.tsx); ko/ru facets
+      // canonicalize to English, so they stay out of the sitemap.
+      { url: `${BASE}${facetUrl('rent', 'zh', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.6 },
     ]),
     ...facetsWithInventory(forSale).flatMap(f => [
       { url: `${BASE}${facetUrl('sale', 'en', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 },
       { url: `${BASE}${facetUrl('sale', 'vi', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.7 },
+      // zh facets are self-canonical (components/FacetPage.tsx); ko/ru facets
+      // canonicalize to English, so they stay out of the sitemap.
+      { url: `${BASE}${facetUrl('sale', 'zh', f)}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.6 },
     ]),
   ];
 
@@ -86,6 +92,12 @@ export default async function sitemap() {
     { url: `${BASE}/vi`,              lastModified: now, changeFrequency: 'daily'  as const, priority: 1.0 },
     { url: `${BASE}/vi/thue`,         lastModified: now, changeFrequency: 'hourly' as const, priority: 0.9 },
     { url: `${BASE}/vi/mua-ban`,      lastModified: now, changeFrequency: 'hourly' as const, priority: 0.9 },
+    // Korean, Russian and Chinese hubs (self-canonical, full hreflang alternates)
+    ...(['ko', 'ru', 'zh'] as const).flatMap(l => [
+      { url: `${BASE}/${l}`,          lastModified: now, changeFrequency: 'daily'  as const, priority: 0.8 },
+      { url: `${BASE}/${l}/for-rent`, lastModified: now, changeFrequency: 'hourly' as const, priority: 0.8 },
+      { url: `${BASE}/${l}/for-sale`, lastModified: now, changeFrequency: 'hourly' as const, priority: 0.8 },
+    ]),
     // Facet pages
     ...facetEntries,
     ...comboEntries,

@@ -126,8 +126,8 @@ export default async function RUListingPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://danangmls.com/ru' },
-      { '@type': 'ListItem', position: 2, name: listing.forSale ? 'Mua Bán' : 'Cho Thuê', item: `https://danangmls.com/ru/${listing.forSale ? 'mua-ban' : 'thue'}` },
+      { '@type': 'ListItem', position: 1, name: 'Главная', item: 'https://danangmls.com/ru' },
+      { '@type': 'ListItem', position: 2, name: listing.forSale ? 'На продажу' : 'В аренду', item: `https://danangmls.com/ru/${listing.forSale ? 'for-sale' : 'for-rent'}` },
       { '@type': 'ListItem', position: 3, name: localizedTitle(listing, 'ru') },
     ],
   };

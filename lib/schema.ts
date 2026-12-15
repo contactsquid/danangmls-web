@@ -25,7 +25,7 @@ export const SITE_LD = {
   '@type': 'WebSite',
   name: 'DanangMLS',
   url: BASE,
-  inLanguage: ['en', 'vi'],
+  inLanguage: ['en', 'vi', 'ko', 'ru', 'zh-Hans'],
 };
 
 /** RealEstateAgent for an /agent/<slug> profile page.

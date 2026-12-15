@@ -127,8 +127,8 @@ export default async function KOListingPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://danangmls.com/ko' },
-      { '@type': 'ListItem', position: 2, name: listing.forSale ? 'Mua Bán' : 'Cho Thuê', item: `https://danangmls.com/ko/${listing.forSale ? 'mua-ban' : 'thue'}` },
+      { '@type': 'ListItem', position: 1, name: '홈', item: 'https://danangmls.com/ko' },
+      { '@type': 'ListItem', position: 2, name: listing.forSale ? '매매' : '임대', item: `https://danangmls.com/ko/${listing.forSale ? 'for-sale' : 'for-rent'}` },
       { '@type': 'ListItem', position: 3, name: localizedTitle(listing, 'ko') },
     ],
   };

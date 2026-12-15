@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // permanently so their rankings follow: townhouses and shophouses are houses,
 // hotels/offices/retail are commercial, land for rent is
 // commercial. /studio is the studio-apartments page (a bedrooms facet), not a
-// retired type. ko/ru reuse the English slugs.
+// retired type. ko/ru/zh reuse the English slugs.
 const RETIRED_EN: Record<string, string> = {
   townhouse: 'house', shophouse: 'house', hotel: 'commercial', office: 'commercial', retail: 'commercial',
 };
@@ -13,17 +13,18 @@ const RETIRED_VI: Record<string, string> = {
   'nha-pho': 'nha', shophouse: 'nha', 'van-phong': 'thuong-mai', 'mat-bang': 'thuong-mai',
 };
 const RETIRED_TYPE_REDIRECTS = [
-  ...['/for-rent', '/for-sale', '/ko/for-rent', '/ko/for-sale', '/ru/for-rent', '/ru/for-sale'].flatMap(base =>
+  ...['/for-rent', '/for-sale', '/ko/for-rent', '/ko/for-sale', '/ru/for-rent', '/ru/for-sale', '/zh/for-rent', '/zh/for-sale'].flatMap(base =>
     Object.entries(RETIRED_EN).map(([from, to]) => ({ source: `${base}/${from}`, destination: `${base}/${to}`, permanent: true }))),
   ...['/vi/thue', '/vi/mua-ban'].flatMap(base =>
     Object.entries(RETIRED_VI).map(([from, to]) => ({ source: `${base}/${from}`, destination: `${base}/${to}`, permanent: true }))),
   // Sun Cosmo Residence is Panoma 1: one building page.
-  ...['/for-rent', '/for-sale', '/ko/for-rent', '/ko/for-sale', '/ru/for-rent', '/ru/for-sale', '/vi/thue', '/vi/mua-ban', '/apartmentdetails'].map(base =>
+  ...['/for-rent', '/for-sale', '/ko/for-rent', '/ko/for-sale', '/ru/for-rent', '/ru/for-sale', '/zh/for-rent', '/zh/for-sale', '/vi/thue', '/vi/mua-ban', '/apartmentdetails'].map(base =>
     ({ source: `${base}/sun-cosmo`, destination: `${base}/panoma`, permanent: true })),
   // Land for rent is commercial.
   { source: '/for-rent/land', destination: '/for-rent/commercial', permanent: true },
   { source: '/ko/for-rent/land', destination: '/ko/for-rent/commercial', permanent: true },
   { source: '/ru/for-rent/land', destination: '/ru/for-rent/commercial', permanent: true },
+  { source: '/zh/for-rent/land', destination: '/zh/for-rent/commercial', permanent: true },
   { source: '/vi/thue/dat', destination: '/vi/thue/thuong-mai', permanent: true },
 ];
 

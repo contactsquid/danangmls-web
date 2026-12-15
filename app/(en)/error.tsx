@@ -28,6 +28,30 @@ const COPY = {
     retry: 'Thử lại',
     home: 'Về trang chủ',
   },
+  ko: {
+    uploadHeading: '사진이 업로드되지 않았습니다',
+    uploadBody: '5MB 이하의 JPG, PNG, WebP 이미지만 올릴 수 있습니다. 다른 사진을 선택해 다시 시도해 주세요.',
+    heading: '문제가 발생했습니다',
+    body: '페이지를 불러오는 중 문제가 생겼습니다. 다시 시도하거나 홈으로 돌아가 주세요.',
+    retry: '다시 시도',
+    home: '홈으로 돌아가기',
+  },
+  ru: {
+    uploadHeading: 'Фото не загрузилось',
+    uploadBody: 'Принимаются только изображения JPG, PNG или WebP размером до 5 МБ. Выберите другое фото и попробуйте ещё раз.',
+    heading: 'Что-то пошло не так',
+    body: 'На странице произошла ошибка. Попробуйте ещё раз или вернитесь на главную.',
+    retry: 'Попробовать снова',
+    home: 'На главную',
+  },
+  zh: {
+    uploadHeading: '照片没有上传成功',
+    uploadBody: '只支持5MB以内的JPG、PNG或WebP图片，请换一张照片再试。',
+    heading: '出错了',
+    body: '页面出了点问题，请重试，或返回首页。',
+    retry: '重试',
+    home: '返回首页',
+  },
 };
 
 // Best-effort match on the errors Next.js/undici throw when a server action
@@ -44,8 +68,10 @@ export default function Error({
   reset: () => void;
 }) {
   const pathname = usePathname() ?? '';
-  const isVi = pathname.startsWith('/vi');
-  const t = isVi ? COPY.vi : COPY.en;
+  // The first path segment is the locale (/vi, /ko, /ru, /zh); anything else is English.
+  const seg = pathname.split('/')[1];
+  const lang = seg === 'vi' || seg === 'ko' || seg === 'ru' || seg === 'zh' ? seg : 'en';
+  const t = COPY[lang];
   const uploadError = isUploadRelated(error.message ?? '');
 
   useEffect(() => {
@@ -71,7 +97,7 @@ export default function Error({
               {t.retry}
             </button>
             <Link
-              href={isVi ? '/vi' : '/'}
+              href={lang === 'en' ? '/' : `/${lang}`}
               className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               {t.home}
