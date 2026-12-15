@@ -87,7 +87,7 @@ export default function ListingCard({ listing, priority = false }: Props) {
         </p>
 
         {/* Title */}
-        <Link href={listingHref(listing.slug, lang)} className="text-sm text-slate-700 leading-snug line-clamp-2 mb-3 hover:text-blue-600 transition-colors">
+        <Link data-listing-text href={listingHref(listing.slug, lang)} className="text-sm text-slate-700 leading-snug line-clamp-2 mb-3 hover:text-blue-600 transition-colors">
           {displayTitle}
         </Link>
 

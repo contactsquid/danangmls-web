@@ -242,7 +242,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 href={listing.forSale ? facetUrl('sale', lang, FOREIGN_FACET) : undefined} />
             </div>
           )}
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">{displayTitle}</h1>
+          <h1 data-listing-text className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">{displayTitle}</h1>
           {address && <p className="text-base font-semibold text-slate-700 mb-1">📍 {address}</p>}
           {building && (
             <div className="mb-2 flex flex-col items-start gap-1">
@@ -384,7 +384,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
           {cleanText && (
             <div className="mb-8">
               <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3">{t.description}</h2>
-              <p className="text-slate-700 leading-relaxed whitespace-pre-line">{renderDescription(cleanText)}</p>
+              <p data-listing-text className="text-slate-700 leading-relaxed whitespace-pre-line">{renderDescription(cleanText)}</p>
 
               {/* Rentals only. Da Nang quotes monthly rent against a 1-year term
                   and marks it up for shorter stays, so a bare monthly figure
