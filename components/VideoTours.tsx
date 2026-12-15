@@ -3,18 +3,19 @@
 import { useState } from 'react';
 import type { VideoTour } from '@/lib/listingVideos';
 import { useLanguage } from './LanguageProvider';
-import { forLang } from '@/lib/translations';
+import { forLang, type Lang } from '@/lib/translations';
+import { videoTourPrice } from '@/lib/videoTourPrice';
 
 const CHANNEL_URL = 'https://www.youtube.com/@DaNangHomes43/shorts';
 
 // Hover (desktop) mounts a muted, looping, non-interactive YouTube preview over
 // the card; a click mounts the real player with sound. 4 live iframes up front
 // would be heavy, so nothing loads until the pointer arrives.
-function Tour({ video, playLabel, perMonth }: { video: VideoTour; playLabel: string; perMonth: string }) {
+function Tour({ video, playLabel, lang }: { video: VideoTour; playLabel: string; lang: Lang }) {
   const [playing, setPlaying] = useState(false);
   const [hover, setHover] = useState(false);
   const thumb = video.thumbUrl || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
-  const amount = video.price?.match(/\$?\s*[\d,]+/)?.[0]?.replace(/^\$?\s*/, '$');
+  const price = videoTourPrice(video.price, lang);
   const embed = `https://www.youtube.com/embed/${video.videoId}`;
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -46,9 +47,10 @@ function Tour({ video, playLabel, perMonth }: { video: VideoTour; playLabel: str
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={thumb} alt={video.title} className="absolute left-1/2 top-1/2 w-[156%] max-w-none h-auto -translate-x-1/2 -translate-y-[46.4%]" loading="lazy" />
             </span>
-            {amount && (
-              <span className="absolute left-3 top-[70%] -translate-y-1/2 rounded-xl bg-blue-600 px-3 py-1.5 text-xl font-extrabold leading-none text-white shadow-lg shadow-blue-600/40">
-                {amount}<small className="ml-1 text-xs font-semibold opacity-85">{perMonth}</small>
+            {price && (
+              <span className={`absolute left-3 top-[70%] -translate-y-1/2 rounded-xl bg-blue-600 px-3 py-1.5 ${price.ref ? 'text-base' : 'text-xl'} font-extrabold leading-none text-white shadow-lg shadow-blue-600/40`}>
+                {price.main}<small className="ml-1 text-xs font-semibold opacity-85">{price.perMonth}</small>
+                {price.ref && <small className="block mt-1 text-[11px] font-semibold opacity-85">{price.ref}</small>}
               </span>
             )}
             <span className="absolute inset-x-0 bottom-0 top-[70%] px-4 pt-6 text-sm font-semibold leading-snug text-slate-800 line-clamp-3">
@@ -101,7 +103,7 @@ export default function VideoTours({ videos }: { videos: VideoTour[] }) {
             key={v.videoId}
             video={v}
             playLabel={forLang({ en: 'Play video', vi: 'Phát video', ko: '동영상 재생', ru: 'Смотреть видео', zh: '播放视频' }, lang)}
-            perMonth={forLang({ en: '/mo', vi: '/tháng', ko: '/월', ru: '/мес', zh: '/月' }, lang)}
+            lang={lang}
           />
         ))}
       </div>

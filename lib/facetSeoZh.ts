@@ -1,8 +1,8 @@
 import type { Facet, Mode } from './facets';
 import type { FacetSeoBody } from './facetSeo';
 import type { FacetContentLike } from './facetSeoKoRu';
-import { mainPrice } from './appPrice';
-import { CNY_RATE, cnyFormat } from './price';
+import { zhRange } from './zhPrice';
+import { ZH_TYPES } from './price';
 
 // Simplified Chinese facet copy: the zh counterpart of facetSeoKoRu.ts, same
 // return shapes. Written for Chinese expats already living in Vietnam, so it
@@ -12,19 +12,9 @@ import { CNY_RATE, cnyFormat } from './price';
 // Building facets return null, as ko/ru do: the generic translated mode copy is
 // better than an invented building blurb.
 
-const ZH_TYPE: Record<string, string> = {
-  House: '住宅', Apartment: '公寓', Villa: '别墅', Townhouse: '联排住宅',
-  Studio: '开间', Land: '土地', Office: '办公室', Retail: '零售商铺',
-  Shophouse: '商住楼', Commercial: '商铺',
-};
-
-/** A USD price band read the Chinese way: dong in 万/亿, yuan as the reference.
- *  zhRange(500, 1200, 'rent') -> "1300万–3150万越南盾/月（约¥3,350–¥8,040）". */
-function zhRange(lo: number, hi: number, mode: Mode): string {
-  const forSale = mode === 'sale';
-  const vnd = mainPrice(`$${lo} - $${hi}${forSale ? '' : '/month'}`, forSale, 'zh');
-  return `${vnd}（约${cnyFormat(lo * CNY_RATE)}–${cnyFormat(hi * CNY_RATE)}）`;
-}
+// Same names as the listing cards (lib/price.ts ZH_TYPES), plus Studio, which is a
+// bedrooms facet rather than a stored type.
+const ZH_TYPE: Record<string, string> = { ...ZH_TYPES, Studio: '开间' };
 
 export function typeZh(value: string, mode: Mode): FacetSeoBody {
   const rent = mode === 'rent';

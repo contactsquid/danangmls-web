@@ -114,12 +114,16 @@ function compact(n: number, comma = false): string {
   return comma ? s.replace('.', ',') : s;
 }
 
-/** Map pin label, always in dong: vi "17 tr" / "6,9 tỷ"; en, ko and ru "17 M" / "6.9 B". Null when no price. */
+/** Map pin label, always in dong: vi "17 tr" / "6,9 tỷ"; zh "1700万" / "69亿"; en, ko and ru "17 M" / "6.9 B". Null when no price. */
 export function pinPrice(price: string | undefined, lang: Lang): string | null {
   const usd = priceLow(price || '');
   if (!(usd > 0)) return null;
   const vnd = usd * VND_RATE;
-  // zh keeps the compact en/ko form (17 M / 6.9 B), like ko.
+  if (lang === 'zh') {
+    // 1700万 / 650万 / 1.3亿 / 69亿: short form, no 越南盾 on a pin.
+    const wan = vnd < 1e8 ? Math.round(Number(compact(vnd / 1e6)) * 100) : Infinity;
+    return wan < 10_000 ? `${wan}万` : `${compact(vnd / 1e8)}亿`;
+  }
   if (lang === 'vi') return vnd >= 1e9 ? `${compact(vnd / 1e9, true)} tỷ` : `${compact(vnd / 1e6, true)} tr`;
   return vnd >= 1e9 ? `${compact(vnd / 1e9)} B` : `${compact(vnd / 1e6)} M`;
 }

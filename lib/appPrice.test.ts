@@ -30,5 +30,14 @@ test('pin labels', () => {
   assert.equal(pinPrice('$500/month', 'en'), '13 M');
   assert.equal(pinPrice('$262,000', 'en'), '6.9 B');
   assert.equal(pinPrice('$262,000', 'vi'), '6,9 tỷ');
+  assert.equal(pinPrice('$262,000', 'ko'), '6.9 B');
   assert.equal(pinPrice('', 'en'), null);
+});
+test('zh map pin in 万 / 亿', () => {
+  assert.equal(pinPrice('$650/month', 'zh'), '1700万');
+  assert.equal(pinPrice('$500/month', 'zh'), '1300万');
+  assert.equal(pinPrice('$250/month', 'zh'), '660万');
+  assert.equal(pinPrice('$262,000', 'zh'), '69亿');
+  assert.equal(pinPrice('$5,000', 'zh'), '1.3亿');
+  assert.equal(pinPrice('', 'zh'), null);
 });

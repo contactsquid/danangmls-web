@@ -27,7 +27,7 @@ test('zh convertPrice, types, districts, pins', () => {
   assert.equal(localizeType('Commercial', 'zh'), '商铺');
   assert.equal(localizeDistrict('Ngu Hanh Son', 'zh'), '五行山');
   assert.equal(localizeDistrict('hoa vang', 'zh'), '和荣');
-  assert.equal(pinPrice('$500/month', 'zh'), '13 M');
+  assert.equal(pinPrice('$500/month', 'zh'), '1300万');
 });
 test('zh district copy', () => {
   for (const [k, info] of Object.entries(DISTRICTS)) {
