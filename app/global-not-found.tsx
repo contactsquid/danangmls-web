@@ -6,7 +6,8 @@ import NotFound, { metadata as notFoundMetadata } from '@/app/(en)/not-found';
 // that matches no route at all has no layout to render a 404 inside. This is
 // that 404: the same page app/(en)/not-found.tsx renders for notFound() calls,
 // inside the same shell. NotFoundContent picks the language from the URL.
-export const metadata: Metadata = { ...ROOT_METADATA, ...notFoundMetadata };
+// No layout here, so the root title template does not apply: spell the suffix out.
+export const metadata: Metadata = { ...ROOT_METADATA, ...notFoundMetadata, title: `${notFoundMetadata.title} — DanangMLS` };
 
 export default function GlobalNotFound() {
   return (
