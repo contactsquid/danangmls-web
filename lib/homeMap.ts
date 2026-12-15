@@ -5,5 +5,5 @@ import type { Listing } from './types';
  *  would bloat the homepage HTML. */
 export function forMap(listings: Listing[], n: number): Listing[] {
   return listings.filter(l => l.geo).slice(0, n)
-    .map(l => ({ ...l, text: '', vi_text: '', ko_text: '', ru_text: '' }));
+    .map(l => ({ ...l, text: '', vi_text: '', ko_text: '', ru_text: '', zh_text: '' }));
 }

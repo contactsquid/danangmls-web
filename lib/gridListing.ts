@@ -34,6 +34,7 @@ export function toGridListing(l: Listing): Listing {
     vi_text: '',
     ko_text: '',
     ru_text: '',
+    zh_text: '',
     agent: '',
     contact: '',
     postUrl: '',

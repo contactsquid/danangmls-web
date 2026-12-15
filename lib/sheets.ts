@@ -125,6 +125,7 @@ const R = {
   VI_TITLE: 25,
   VI_TEXT:  26,
   KO_TITLE: 27, KO_TEXT: 28, RU_TITLE: 29, RU_TEXT: 30,
+  ZH_TITLE: 34, ZH_TEXT: 35,
 } as const;
 
 // ─── Column indices for the For Sale tab ──────────────────────────────────────
@@ -153,6 +154,7 @@ const FS = {
   VI_TITLE: 21,
   VI_TEXT:  22,
   KO_TITLE: 23, KO_TEXT: 24, RU_TITLE: 25, RU_TEXT: 26,
+  ZH_TITLE: 29, ZH_TEXT: 30,
   MAP_COORDS: 28,
 } as const;
 
@@ -326,6 +328,8 @@ function parseRows(rows: string[][]): Listing[] {
         ko_text:      col(r, R.KO_TEXT),
         ru_title:     col(r, R.RU_TITLE),
         ru_text:      col(r, R.RU_TEXT),
+        zh_title:     col(r, R.ZH_TITLE),
+        zh_text:      col(r, R.ZH_TEXT),
         agentPhone:   normalizeVnPhone(col(r, R.AGENT_CONTACT)),
         forSale:      false,
       };
@@ -334,6 +338,7 @@ function parseRows(rows: string[][]): Listing[] {
       listing.vi_text = stripAgentPhones(stripPromptEcho(listing.vi_text));
       listing.ko_text = stripAgentPhones(stripPromptEcho(listing.ko_text));
       listing.ru_text = stripAgentPhones(stripPromptEcho(listing.ru_text));
+      listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
       Object.assign(listing, placeListing({ ...listing, mapPoint: parseMapCoords(col(r, R.MAP_COORDS)) }) ?? {});
       warnIfBadData(listing, 'Sheet1/Rentals');
       return listing;
@@ -431,6 +436,8 @@ async function parseForSale(): Promise<Listing[]> {
         ko_text:      col(r, FS.KO_TEXT),
         ru_title:     col(r, FS.RU_TITLE),
         ru_text:      col(r, FS.RU_TEXT),
+        zh_title:     col(r, FS.ZH_TITLE),
+        zh_text:      col(r, FS.ZH_TEXT),
         forSale:      true,
         foreignEligible: foreignEligibleFlag,
         foreignEligibleBuilding: foreignBuilding?.name,
@@ -443,6 +450,7 @@ async function parseForSale(): Promise<Listing[]> {
       listing.vi_text = stripAgentPhones(stripPromptEcho(listing.vi_text));
       listing.ko_text = stripAgentPhones(stripPromptEcho(listing.ko_text));
       listing.ru_text = stripAgentPhones(stripPromptEcho(listing.ru_text));
+      listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
       Object.assign(listing, placeListing({ ...listing, mapPoint: parseMapCoords(col(r, FS.MAP_COORDS)) }) ?? {});
       warnIfBadData(listing, 'For Sale');
       return listing;

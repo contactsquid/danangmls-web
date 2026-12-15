@@ -57,7 +57,7 @@ export async function getCrossCityListings(profileSlug: string): Promise<Listing
             title: r[L.idx.TITLE], text: r[L.idx.TEXT], price: r[L.idx.PRICE], district: r[L.idx.DISTRICT],
             bedrooms: r[L.idx.BEDROOMS], type: r[L.idx.TYPE], agent: r[L.idx.AGENT], images,
             contact: r[L.idx.CONTACT], postUrl: r[L.idx.POST_URL], date: r[L.idx.DATE], mlsUrl, slug,
-            neighborhood: '', vi_title: '', vi_text: '', ko_title: '', ko_text: '', ru_title: '', ru_text: '',
+            neighborhood: '', vi_title: '', vi_text: '', ko_title: '', ko_text: '', ru_title: '', ru_text: '', zh_title: '', zh_text: '',
             forSale,
             crossCity: { city: cityKey, tab: L.tab, siteUrl: info.site, districts: CITY_SITE_DISTRICTS[dest] ?? null },
           });

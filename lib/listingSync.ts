@@ -35,7 +35,7 @@ type Kind = 'rent' | 'sale';
 /** What grids, maps and popups need: the listing without its long texts. Keeps the
  *  same shape as Listing so existing components take it unchanged. */
 function cardOf(l: Listing): Listing {
-  return { ...l, text: '', vi_text: '', ko_text: '', ru_text: '', contact: '', images: l.images.slice(0, 5) };
+  return { ...l, text: '', vi_text: '', ko_text: '', ru_text: '', zh_text: '', contact: '', images: l.images.slice(0, 5) };
 }
 
 /** Postgres jsonb rejects NUL characters and lone UTF-16 surrogates (half an emoji),
