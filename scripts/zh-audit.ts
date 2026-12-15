@@ -24,6 +24,7 @@
 
 import { POPULAR_BUILDINGS } from '../lib/buildingDefs';
 import { NEIGHBORHOODS } from '../lib/neighborhoods';
+import { FOREIGN_APPROVED_BUILDINGS, FOREIGN_NOT_APPROVED } from '../lib/foreignEligibleBuildings';
 import coords from '../lib/geo/coords.json';
 import { readFileSync } from 'node:fs';
 
@@ -41,6 +42,8 @@ const BRANDS: string[] = [
   'Da Nang Homes',
   // Currency/unit codes shown verbatim next to Chinese units.
   'VND', 'USD', 'CNY',
+  // Service providers named in the privacy policy (company/product names).
+  'Vercel', 'Supabase', 'Cloudflare',
 ];
 // Extra building/project names that are English in the source data but are not
 // in lib/buildingDefs.ts. Extend as the worklist shows them.
@@ -50,7 +53,12 @@ const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').r
 
 function loadNameAllowlist(): { names: string[]; counts: Record<string, number> } {
   const wards = Object.values(NEIGHBORHOODS).flat();
-  const buildings = POPULAR_BUILDINGS.map((b) => b.name);
+  // Foreign-ownership building list: the badge tooltip names these ("FPT Plaza 已获批…").
+  const foreign = [
+    ...FOREIGN_APPROVED_BUILDINGS.flatMap((b) => [b.name, b.search, b.officialName]),
+    ...FOREIGN_NOT_APPROVED.map((b) => b.name),
+  ].filter((x): x is string => Boolean(x));
+  const buildings = [...POPULAR_BUILDINGS.map((b) => b.name), ...foreign];
   // coords.json streets are keyed "District|street name" (already diacritic-free, lowercase).
   const streets = Object.keys((coords as { streets: Record<string, unknown> }).streets).map((k) => k.split('|')[1]);
   const buildingCoords = Object.keys((coords as { buildings: Record<string, unknown> }).buildings);
