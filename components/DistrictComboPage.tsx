@@ -12,6 +12,7 @@ import { firstAnyImage, districtImageMap } from '@/lib/pageImages';
 import type { Lang } from '@/lib/translations';
 import { localizeDistrict } from '@/lib/price';
 import { comboContentL, comboSeoBodyL } from '@/lib/districtCombosI18n';
+import { zhAlternates } from '@/lib/zhAlternates';
 import { resolveCombo, comboMatches, comboContent, comboSeoBody, comboUrl, comboPath, combosWithInventory, COMBO_MIN_INDEX, SITE_BASE, SITE_BRAND, SITE_CITY_NAME } from '@/lib/districtCombos';
 import ListingsGrid from '@/components/ListingsGrid';
 import PageHero from '@/components/PageHero';
@@ -37,8 +38,9 @@ export async function districtComboMetadata(mode: Mode, districtSlug: string, su
   return {
     title: c.title,
     description: c.description,
-    alternates: { canonical: url, languages },
-    openGraph: { title: c.title, description: c.description, url, type: 'website', ...(lang === 'vi' ? { locale: 'vi_VN' } : lang === 'ko' ? { locale: 'ko_KR' } : lang === 'ru' ? { locale: 'ru_RU' } : {}), images: socialImages(undefined, c.title) },
+    // zh (hidden until launch) is self-canonical with en + x-default only.
+    alternates: lang === 'zh' ? zhAlternates(url, comboUrl(mode, combo, 'en')) : { canonical: url, languages },
+    openGraph: { title: c.title, description: c.description, url, type: 'website', ...(lang === 'vi' ? { locale: 'vi_VN' } : lang === 'ko' ? { locale: 'ko_KR' } : lang === 'ru' ? { locale: 'ru_RU' } : lang === 'zh' ? { locale: 'zh_CN' } : {}), images: socialImages(undefined, c.title) },
     twitter: { card: 'summary_large_image', images: socialImages(undefined, c.title) },
     ...(matches.length < COMBO_MIN_INDEX ? { robots: { index: false, follow: true } } : {}),
   };

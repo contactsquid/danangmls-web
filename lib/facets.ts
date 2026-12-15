@@ -4,6 +4,7 @@ import { bedroomsDisplay } from './propertyTypes';
 import { POPULAR_BUILDINGS, buildingSlug, buildingMatches, BUILDING_PAGE_MIN_LISTINGS } from './buildingDefs';
 import { localizeType, localizeDistrict } from './price';
 import { facetContentKo, facetContentRu } from './facetSeoKoRu';
+import { facetContentZh } from './facetSeoZh';
 
 // Single-facet filter pages: /for-rent/<slug>, /for-sale/<slug> (+ VI
 // /vi/thue/<slug>, /vi/mua-ban/<slug>). A <slug> is ONE of a property type, a
@@ -174,9 +175,10 @@ export function facetInitialFilters(f: Facet): { type?: string; district?: strin
 export interface FacetContent { h1: string; subtitle: string; title: string; description: string }
 
 export function facetContent(f: Facet, mode: Mode, langIn: Lang, count: number): FacetContent {
-  // ko/ru get native headings/titles rather than falling through to English.
+  // ko/ru/zh get native headings/titles rather than falling through to English.
   if (langIn === 'ko') return facetContentKo(f, mode, count, v => localizeType(v, 'ko'), v => localizeDistrict(v, 'ko'));
   if (langIn === 'ru') return facetContentRu(f, mode, count, v => localizeType(v, 'ru'), v => localizeDistrict(v, 'ru'));
+  if (langIn === 'zh') return facetContentZh(f, mode, count, v => localizeType(v, 'zh'), v => localizeDistrict(v, 'zh'));
   const lang = viOrEn(langIn);
   return lang === 'vi' ? facetContentVi(f, mode, count) : facetContentEn(f, mode, count);
 }

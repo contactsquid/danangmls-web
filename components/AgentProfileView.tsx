@@ -26,7 +26,7 @@ export default function AgentProfileView({ profile, listings, lang }: Props) {
   // Vietnamese renders dates as "tháng 8 năm 2026" with this locale; en-US keeps
   // the existing "August 2026".
   const joined = new Date(profile.created_at).toLocaleDateString(
-    ({ vi: 'vi-VN', ko: 'ko-KR', ru: 'ru-RU' } as Record<string, string>)[lang] ?? 'en-US',
+    ({ vi: 'vi-VN', ko: 'ko-KR', ru: 'ru-RU', zh: 'zh-CN' } as Record<string, string>)[lang] ?? 'en-US',
     { month: 'long', year: 'numeric' },
   );
 

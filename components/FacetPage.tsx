@@ -24,6 +24,7 @@ import { popularBuildings } from '@/lib/buildings';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { withMapPreview } from '@/lib/mapPreview';
+import { zhAlternates } from '@/lib/zhAlternates';
 
 const BASE = 'https://danangmls.com';
 
@@ -40,11 +41,14 @@ export async function facetMetadata(mode: Mode, lang: Lang, filterSlug: string, 
   const c = facetContent(facet, mode, lang, filtered.length);
   const enUrl = BASE + facetUrl(mode, 'en', facet);
   const viUrl = BASE + facetUrl(mode, 'vi', facet);
-  const self = lang === 'vi' ? viUrl : enUrl;
+  // zh (hidden until launch) is self-canonical with en + x-default only.
+  const self = lang === 'vi' ? viUrl : lang === 'zh' ? BASE + facetUrl(mode, 'zh', facet) : enUrl;
   return withMapPreview({
     title: c.title,
     description: c.description,
-    alternates: { canonical: self, languages: { en: enUrl, vi: viUrl, 'x-default': enUrl } },
+    alternates: lang === 'zh'
+      ? zhAlternates(self, enUrl)
+      : { canonical: self, languages: { en: enUrl, vi: viUrl, 'x-default': enUrl } },
     // Facet pages previously declared no images at all, so every one of them
     // shared as the site logo. Use the building's own photo where we have one;
     // socialImages falls back to the site default and, critically, feeds BOTH
@@ -52,7 +56,7 @@ export async function facetMetadata(mode: Mode, lang: Lang, filterSlug: string, 
     openGraph: {
       title: c.title, description: c.description, url: self, type: 'website',
       images: socialImages(facetImage(facet).ogImage, c.title),
-      ...(lang === 'vi' ? { locale: 'vi_VN' } : {}),
+      ...(lang === 'vi' ? { locale: 'vi_VN' } : lang === 'zh' ? { locale: 'zh_CN' } : {}),
     },
     twitter: { card: 'summary_large_image', images: socialImages(facetImage(facet).ogImage, c.title) },
     // Don't index a facet page while it has no inventory (still crawlable).
@@ -86,7 +90,7 @@ export default async function FacetPage({ mode, lang, filterSlug }: { mode: Mode
         {facet.kind === 'building' && (
           <p className="pt-4 text-sm">
             <Link href={`/apartmentdetails/${buildingSlug(facet.value)}`} className="font-semibold text-blue-700 hover:underline">
-              {forLang({ en: `${facet.value}: building record and listing history`, vi: `${facet.value}: lịch sử tin đăng của tòa nhà`, ko: `${facet.value}: 건물 매물 이력`, ru: `${facet.value}: история объявлений в здании` }, lang)} →
+              {forLang({ en: `${facet.value}: building record and listing history`, vi: `${facet.value}: lịch sử tin đăng của tòa nhà`, ko: `${facet.value}: 건물 매물 이력`, ru: `${facet.value}: история объявлений в здании`, zh: `${facet.value}：楼盘房源记录` }, lang)} →
             </Link>
           </p>
         )}

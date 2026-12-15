@@ -30,6 +30,12 @@ test('headings name studio apartments', () => {
   assert.match(facetContent(STUDIO, 'rent', 'vi', 916).h1, /Căn hộ studio cho thuê/);
   assert.match(facetContent(STUDIO, 'rent', 'ko', 916).h1, /원룸/);
   assert.match(facetContent(STUDIO, 'rent', 'ru', 916).h1, /студи/i);
+  assert.match(facetContent(STUDIO, 'rent', 'zh', 916).h1, /开间/);
+  assert.match(facetContent(STUDIO, 'sale', 'zh', 133).h1, /出售/);
+});
+test('zh facet URLs keep the English path words under /zh', () => {
+  assert.equal(facetUrl('rent', 'zh', STUDIO), '/zh/for-rent/studio');
+  assert.equal(listingFieldHref('bedrooms', 'studio', 'sale', 'zh'), '/zh/for-sale/studio');
 });
 test('the sitemap gets it only while studios exist', () => {
   assert.ok(facetsWithInventory([L('Apartment', '0')]).some(f => f.kind === 'bedrooms' && f.value === 'studio'));

@@ -1,0 +1,64 @@
+import { getListings } from '@/lib/sheets';
+import { searchDistricts } from '@/lib/searchDistricts';
+import { RENT_TYPES } from '@/lib/propertyTypes';
+import { toGridListings } from '@/lib/gridListing';
+
+const INITIAL_GRID_LISTINGS = 48; // matches ListingsGrid PAGE_SIZE — the rest arrives from /api/grid-listings
+
+import ListingsGrid from '@/components/ListingsGrid';
+import PageHero from '@/components/PageHero';
+import PageSeoSection from '@/components/PageSeoSection';
+import PageFaq from '@/components/PageFaq';
+import PopularBuildings from '@/components/PopularBuildings';
+import RentalGuide from '@/components/RentalGuide';
+import RentalOverview from '@/components/RentalOverview';
+import { districtImageMap, firstAnyImage } from '@/lib/pageImages';
+import { popularBuildings } from '@/lib/buildings';
+import { listingsItemListLd } from '@/lib/schema';
+import type { Metadata } from 'next';
+import { withMapPreview } from '@/lib/mapPreview';
+import { OG_DEFAULT_IMAGES } from '@/lib/ogImage';
+import { zhAlternates } from '@/lib/zhAlternates';
+
+// Grid pages render ALL listings in one page (too large to ISR-prerender:
+// FALLBACK_BODY_TOO_LARGE). Keep them dynamic. force-dynamic also forces the
+// shared fetchCSV back to no-store for these routes only.
+export const dynamic = 'force-dynamic';
+
+const metadata: Metadata = {
+  title: '岘港租房：公寓、住宅、别墅出租',
+  description: '越南岘港和会安的住宅、公寓、别墅出租房源，本地中介每天更新，月租以越南盾显示并附人民币参考价。',
+  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
+  alternates: zhAlternates('/zh/for-rent', '/for-rent'),
+  openGraph: {
+    images: OG_DEFAULT_IMAGES,
+    locale: 'zh_CN',
+  },
+};
+
+// A shared ?view=map link previews as a picture of the map (lib/mapPreview.ts).
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }): Promise<Metadata> {
+  return withMapPreview(metadata, (await searchParams).view, 'zh', 'rent');
+}
+
+export default async function ZHRentPage() {
+  const listings = await getListings();
+  const types     = [...RENT_TYPES];   // fixed list, same as the add-listing form
+  const districts = searchDistricts(listings);   // no "Not Provided"
+  const itemListLd = listingsItemListLd(listings, { forSale: false, vi: false });
+
+  return (
+    <div className="bg-slate-50">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
+      <PageHero mode="rent" count={listings.length} />
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+        <ListingsGrid listings={toGridListings(listings).slice(0, INITIAL_GRID_LISTINGS)} types={types} districts={districts} deferred={{ mode: 'rent', total: listings.length }} />
+      </main>
+      <PopularBuildings buildings={popularBuildings(listings, 'rent', 'zh')} lang="zh" />
+      <RentalGuide />
+      <RentalOverview />
+      <PageSeoSection mode="rent" districtImages={districtImageMap(listings)} />
+      <PageFaq mode="rent" image={firstAnyImage(listings)} />
+    </div>
+  );
+}

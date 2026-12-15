@@ -213,6 +213,7 @@ export const agentPaths = {
   vi: { directory: '/vi/moi-gioi', profile: (slug: string) => `/vi/moi-gioi/${slug}` },
   ko: { directory: '/ko/agents', profile: (slug: string) => `/ko/agent/${slug}` },
   ru: { directory: '/ru/agents', profile: (slug: string) => `/ru/agent/${slug}` },
+  zh: { directory: '/zh/agents', profile: (slug: string) => `/zh/agent/${slug}` },
 } as const;
 
 const BASE = 'https://danangmls.com';
