@@ -11,25 +11,52 @@
  *     because the sheet has no Zh Title / Zh Text yet. Reported, never fails.
  * Exit 1 if any furniture English or off-locale link remains.
  *
+ * Only server-rendered HTML is audited (what a crawler gets from a plain GET).
+ * Text a client component adds after hydration is not seen. <head> title and
+ * meta descriptions, og/twitter title/description and <html lang> are audited;
+ * JSON-LD and other scripts are not.
+ *
  * No HTML parser dependency is available, so this uses a small tokenizer over
  * the server-rendered HTML (well-formed React output). Listing title/body
  * nodes are identified by the `data-listing-text` attribute that
  * ListingCard and ListingDetail put on them.
  */
 
+import { POPULAR_BUILDINGS } from '../lib/buildingDefs';
+import { NEIGHBORHOODS } from '../lib/neighborhoods';
+import coords from '../lib/geo/coords.json';
+import { readFileSync } from 'node:fs';
+
 const BASE = (process.argv[2] || 'http://localhost:3111').replace(/\/$/, '');
 
-// Proper names that are English in the source data and are not translated.
-// Extend freely; matching is case-insensitive on whole words/phrases.
-const ALLOWLIST: string[] = [
+// Proper names only. Generic English phrases must NOT go here: they would hide
+// real furniture. Building/project names, Vietnamese ward and street names and
+// agent names are loaded from the repo's own data in loadNameAllowlist().
+const BRANDS: string[] = [
   'DanangMLS', 'danangmls.com', 'WhatsApp', 'Zalo', 'Facebook', 'YouTube', 'Google', 'MLS',
-  'Telegram', 'Instagram', 'TikTok', 'Da Nang', 'Hoi An', 'Vietnam',
-  // Buildings / projects (English in the source data)
-  'Sun Cosmo', 'Monarchy', 'Sam Towers', 'Panoma', 'Hiyori', 'Masteri', 'Le Gia',
-  'Vinhomes', 'Sun Ponte', 'Alphanam', 'Azura', 'Fusion Suites', 'Mikazuki',
-  'Luxury Apartment', 'The Royal', 'Euro Village', 'Ocean View',
-  'Sun Grand City', 'Danang Plaza',
+  'Telegram', 'Instagram', 'TikTok', 'Danang', // 'Danang' = logo wordmark
+  // Language names in the switcher are shown in their own language.
+  'English', 'Tiếng Việt',
+  // The site operator's business name (About page copy).
+  'Da Nang Homes',
+  // Currency/unit codes shown verbatim next to Chinese units.
+  'VND', 'USD', 'CNY',
 ];
+// Extra building/project names that are English in the source data but are not
+// in lib/buildingDefs.ts. Extend as the worklist shows them.
+const EXTRA_BUILDINGS: string[] = ['Sun Cosmo', 'Monarchy'];
+
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+
+function loadNameAllowlist(): { names: string[]; counts: Record<string, number> } {
+  const wards = Object.values(NEIGHBORHOODS).flat();
+  const buildings = POPULAR_BUILDINGS.map((b) => b.name);
+  // coords.json streets are keyed "District|street name" (already diacritic-free, lowercase).
+  const streets = Object.keys((coords as { streets: Record<string, unknown> }).streets).map((k) => k.split('|')[1]);
+  const buildingCoords = Object.keys((coords as { buildings: Record<string, unknown> }).buildings);
+  const out = [...BRANDS, ...EXTRA_BUILDINGS, ...buildings, ...buildingCoords, ...wards, ...streets];
+  return { names: out, counts: { brands: BRANDS.length, buildings: buildings.length + buildingCoords.length + EXTRA_BUILDINGS.length, wards: wards.length, streets: streets.length } };
+}
 
 // Same-site hrefs that legitimately stay outside /zh.
 const OFF_LOCALE_OK = [/^\/account(\/|$|\?)/, /^\/api\//, /^\/_next\//];
@@ -39,7 +66,7 @@ const SITE_HOSTS = /^https?:\/\/(www\.)?danangmls\.com/i;
 const CJK = /[\u3400-\u9fff]/;
 const ENGLISH = /[A-Za-z]{3,}(?:\s+[A-Za-z]{2,})+/;
 
-interface TextNode { text: string; listing: boolean; where: string }
+interface TextNode { text: string; listing: boolean; where: string; raw?: boolean }
 interface Link { href: string; inSwitcher: boolean }
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -61,7 +88,20 @@ function parseAttrs(src: string): Record<string, string> {
 }
 
 function extract(html: string): { nodes: TextNode[]; links: Link[] } {
-  // Drop non-visible blocks. <head> holds metadata and JSON-LD, none of it visible text.
+  const headNodes: TextNode[] = [];
+  const lang = /<html\b[^>]*?\blang="([^"]*)"/i.exec(html)?.[1];
+  if (!lang || !/^zh/i.test(lang)) headNodes.push({ text: `<html lang="${lang ?? ''}"> is not zh`, listing: false, where: 'lang', raw: true });
+  const head = /<head\b[\s\S]*?<\/head\s*>/i.exec(html)?.[0] ?? '';
+  const t = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(head)?.[1];
+  if (t) headNodes.push({ text: decode(t).replace(/\s+/g, ' ').trim(), listing: false, where: 'title' });
+  for (const mt of head.matchAll(/<meta\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+    const a = parseAttrs(mt[1]);
+    const key = (a.name || a.property || '').toLowerCase();
+    if (['description', 'og:title', 'og:description', 'twitter:title', 'twitter:description'].includes(key) && a.content) {
+      headNodes.push({ text: a.content.replace(/\s+/g, ' ').trim(), listing: false, where: `meta ${key}` });
+    }
+  }
+  // Drop non-visible blocks. <head> is audited above; JSON-LD and scripts are not.
   html = html
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style|noscript)\b[\s\S]*?<\/\1\s*>/gi, '')
@@ -102,25 +142,35 @@ function extract(html: string): { nodes: TextNode[]; links: Link[] } {
     }
     if (!VOID.has(tag) && !/\/\s*>$/.test(m[0])) stack.push({ tag, listing, switcher });
   }
-  return { nodes, links };
+  return { nodes: [...headNodes, ...nodes], links };
 }
 
-const allowRe = (extra: string[]) => {
-  const words = [...ALLOWLIST, ...extra].filter(Boolean).sort((a, b) => b.length - a.length)
-    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const allowRe = (names: string[]) => {
+  const words = names.map(fold).filter((w) => w.length > 1).sort((a, b) => b.length - a.length)
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'));
   return new RegExp(`(?<![A-Za-z])(?:${words.join('|')})(?![A-Za-z])`, 'gi');
 };
 
+const CJK_ADJACENT_LATIN = /[\u3400-\u9fff][\s]*[A-Za-z]{3,}|[A-Za-z]{3,}[\s]*[\u3400-\u9fff]/;
+
 function isEnglish(text: string, allow: RegExp): boolean {
-  const stripped = text
-    .replace(allow, ' ')
-    .replace(/https?:\/\/\S+|\b[\w.-]+@[\w.-]+\b|\b[\w-]+\.(?:com|net|vn|org)\S*/gi, ' ');
-  return ENGLISH.test(stripped);
+  // Fold diacritics so "Mỹ An" matches the "My An" allowlist entry.
+  const stripped = fold(text)
+    .replace(/https?:\/\/\S+|\b[\w.-]+@[\w.-]+\b|\b[\w-]+\.(?:com|net|vn|org|homes)\S*/gi, ' ')
+    .replace(allow, ' ');
+  if (ENGLISH.test(stripped)) return true;                      // prose: 2+ Latin words
+  const words = stripped.match(/[A-Za-z]+/g) ?? [];
+  // Short node: any remaining Latin word of 3+ letters ("Search", "Price").
+  if (words.length <= 3 && words.some((w) => w.length >= 3)) return true;
+  // A Latin word glued to Chinese ("出租 Studio").
+  return CJK_ADJACENT_LATIN.test(stripped);
 }
 
 async function get(path: string): Promise<string> {
   const res = await fetch(BASE + path, { redirect: 'follow' });
   if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
+  const finalPath = new URL(res.url).pathname;
+  if (finalPath !== '/zh' && !finalPath.startsWith('/zh/')) throw new Error(`${path} redirected off-locale to ${finalPath}`);
   return res.text();
 }
 
@@ -128,13 +178,35 @@ function firstMatch(html: string, re: RegExp): string | undefined {
   return re.exec(html)?.[1];
 }
 
-// Agent display names come from the rendered directory cards
-// (components/AgentsDirectoryView.tsx: <p class="font-semibold text-slate-900 truncate">).
-function agentNames(html: string): string[] {
+// Agent display names. Source of truth is the table the agents page reads
+// (lib/agents.ts: Supabase view `agent_public`), fetched with the public anon
+// key from the environment or the gitignored .env.local (never printed). The
+// names rendered on /zh/agents and the agent profile are added too, as a
+// fallback for when the REST read is unavailable.
+function envVar(name: string): string | undefined {
+  if (process.env[name]) return process.env[name];
+  try {
+    const m = new RegExp(`^${name}=(.*)$`, 'm').exec(readFileSync('.env.local', 'utf8'));
+    return m?.[1].trim().replace(/^["']|["']$/g, '');
+  } catch { return undefined; }
+}
+
+async function agentNamesFromSource(): Promise<string[]> {
+  const url = envVar('NEXT_PUBLIC_SUPABASE_URL'); const key = envVar('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  if (!url || !key) { console.log('WARN: no Supabase env; agent names only from rendered pages'); return []; }
+  try {
+    const res = await fetch(`${url}/rest/v1/agent_public?select=display_name,workplace,listing_agent_name&limit=1000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // display_name, plus the agent-entered workplace and sheet name: both are proper names.
+    const rows = (await res.json()) as { display_name?: string; workplace?: string; listing_agent_name?: string }[];
+    return rows.flatMap((r) => [r.display_name, r.workplace, r.listing_agent_name]).map((x) => (x ?? '').trim()).filter(Boolean);
+  } catch (e) { console.log(`WARN: agent_public read failed (${(e as Error).message})`); return []; }
+}
+
+// Rendered agent names: link text of every /zh/agent/<slug> anchor plus avatar alts.
+function agentNamesRendered(html: string): string[] {
   const names = new Set<string>();
-  const re = /<p class="font-semibold text-slate-900 truncate">([^<]+)<\/p>/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(html))) names.add(decode(m[1]).trim());
+  for (const n of extract(html).nodes) if (n.where === 'text' && n.text.length < 60 && !CJK.test(n.text)) names.add(n.text);
   return [...names];
 }
 
@@ -146,11 +218,20 @@ async function main() {
   const saleSlug = firstMatch(saleGrid, /href="(\/zh\/listing\/[^"]+)"/);
   const agentsHtml = await get('/zh/agents');
   const agentHref = firstMatch(agentsHtml, /href="(\/zh\/agent\/[^"]+)"/);
-  const names = agentNames(agentsHtml);
+  const sourceNames = await agentNamesFromSource();
+  // Rendered fallback: text of directory cards only (anchors to profiles), not furniture.
+  const cardNames = new Set<string>();
+  for (const m of agentsHtml.matchAll(/<a\b[^>]*href="\/zh\/agent\/[^"]+"[^>]*>([\s\S]*?)<\/a>/g)) {
+    for (const n of agentNamesRendered(m[1])) cardNames.add(n);
+  }
+  // The rendered fallback is used ONLY when the data source is unreachable: card text includes
+  // UI labels, which would otherwise be allowlisted as 'names'.
+  const names = sourceNames.length ? [...new Set(sourceNames)] : [...cardNames];
 
   const pages: string[] = [
     '/zh', '/zh/for-rent', '/zh/for-sale',
     '/zh/for-rent/hai-chau', '/zh/for-rent/apartment', '/zh/for-rent/hai-chau/apartment',
+    '/zh/for-sale/hai-chau', '/zh/for-sale/apartment', '/zh/for-sale/hai-chau/apartment',
     ...(rentSlug ? [rentSlug] : []), ...(saleSlug ? [saleSlug] : []),
     '/zh/agents', ...(agentHref ? [agentHref] : []),
     '/zh/about', '/zh/knowledge', '/zh/contact', '/zh/privacy-policy', '/zh/terms',
@@ -158,12 +239,13 @@ async function main() {
   if (!rentSlug) console.log('WARN: no rental listing link found on /zh/for-rent');
   if (!saleSlug) console.log('WARN: no sale listing link found on /zh/for-sale');
   // A missing agent card/profile means that page was not audited: fail rather than pass silently.
-  let coverageGap = !rentSlug || !saleSlug || !agentHref;
+  const coverageGap = !rentSlug || !saleSlug || !agentHref;
   if (!agentHref) console.log('WARN: no agent profile link found on /zh/agents (no agents rendered; profile page NOT audited)');
 
-  const allow = allowRe(names);
+  const lists = loadNameAllowlist();
+  const allow = allowRe([...lists.names, ...names]);
   console.log(`zh audit against ${BASE}`);
-  console.log(`agent names allowlisted from /zh/agents: ${names.length}`);
+  console.log(`allowlist: agents ${names.length} (source ${sourceNames.length}, rendered cards ${cardNames.size}), ${Object.entries(lists.counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 
   const rows: { page: string; furniture: number; links: number; listing: number }[] = [];
   let fail = coverageGap;
@@ -180,15 +262,18 @@ async function main() {
     const furniture: string[] = [];
     const listingEn: string[] = [];
     const seen = new Set<string>();
+    // Untranslated listing text echoes into <title>/meta on listing pages; keep it out of furniture.
+    const listingProbe = nodes.filter((n) => n.listing && isEnglish(n.text, allow) && !CJK.test(n.text)).map((n) => n.text.slice(0, 30));
     for (const n of nodes) {
-      if (!isEnglish(n.text, allow)) continue;
+      if (!n.raw && !isEnglish(n.text, allow)) continue;
+      if (!n.listing && n.where !== 'text' && listingProbe.some((p) => n.text.includes(p))) n.listing = true;
       // A listing node with any Chinese in it was translated (the Latin left
       // over is a street or building name); only all-English nodes fell back.
       if (n.listing && CJK.test(n.text)) continue;
       const key = `${n.listing}|${n.where}|${n.text}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const label = n.where === 'text' ? n.text : `[${n.where}] ${n.text}`;
+      const label = n.where === 'text' ? n.text : n.raw ? n.text : `[${n.where}] ${n.text}`;
       (n.listing ? listingEn : furniture).push(label);
     }
     const off: string[] = [];
