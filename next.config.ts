@@ -29,6 +29,9 @@ const RETIRED_TYPE_REDIRECTS = [
 
 const nextConfig: NextConfig = {
   experimental: {
+    // One root layout per language (so <html lang> is right without reading the
+    // request) means unmatched URLs need app/global-not-found.tsx for the 404.
+    globalNotFound: true,
     // Next defaults the client-side Router Cache for DYNAMIC segments to 0, so
     // every navigation refetches the whole segment. Measured on production:
     // going /for-rent -> /for-sale -> /for-rent -> /for-sale re-downloaded

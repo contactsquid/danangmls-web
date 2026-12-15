@@ -7,7 +7,7 @@ import Link from 'next/link';
 import AgentAvatar from '@/components/AgentAvatar';
 import { createClient } from '@/lib/supabase/client';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { signOutAction } from '@/app/account/actions';
+import { signOutAction } from '@/app/(en)/account/actions';
 import { ACCOUNT_COPY, accountPaths, ADD_PROPERTY_NAV } from '@/lib/accountCopy';
 import { LISTING_FORM_COPY } from '@/lib/listingFormCopy';
 import { agentPaths } from '@/lib/agentCopy';

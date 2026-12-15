@@ -5,7 +5,7 @@ import { forLang } from '@/lib/translations';
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
 import { prepareListingPhotos } from '@/lib/shrinkPhotos';
-import { updateListingAction, type ListingActionState } from '@/app/account/listings/actions';
+import { updateListingAction, type ListingActionState } from '@/app/(en)/account/listings/actions';
 import { inputClass, labelClass, buttonClass, hintClass, FormMessage } from '@/components/account/ui';
 import {
   LISTING_FORM_COPY, TYPE_LABELS, SUBMITTABLE_DISTRICTS,

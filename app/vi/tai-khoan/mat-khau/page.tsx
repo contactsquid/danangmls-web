@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import PasswordForm from '@/app/account/password/PasswordForm';
+import PasswordForm from '@/app/(en)/account/password/PasswordForm';
 import { AccountShell } from '@/components/account/ui';
 import { getOwnProfile } from '@/lib/agents';
 import { ACCOUNT_COPY, accountPaths } from '@/lib/accountCopy';

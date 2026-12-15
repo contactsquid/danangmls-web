@@ -25,7 +25,7 @@ export const OG_DEFAULT_IMAGES = [OG_DEFAULT_IMAGE];
  * must set BOTH, or it silently shares the site logo.
  *
  * That is exactly what happened: the 2026-09-04 OG pass added a `twitter.images`
- * default in app/layout.tsx, and from then on every shared listing and agent link
+ * default in components/RootShell.tsx, and from then on every shared listing and agent link
  * previewed as the generic logo even though `og:image` was correct (Blake, 2026-09-05).
  *
  * Also falls back to the site default rather than an empty array — an empty

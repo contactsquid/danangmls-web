@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import ResetForm from '@/app/account/reset/ResetForm';
+import ResetForm from '@/app/(en)/account/reset/ResetForm';
 import { AccountShell } from '@/components/account/ui';
 import { ACCOUNT_COPY, accountPaths } from '@/lib/accountCopy';
 

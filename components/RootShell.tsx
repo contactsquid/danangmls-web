@@ -4,8 +4,14 @@ import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "@/app/globals.css";
 import { ORG_LD, SITE_LD } from "@/lib/schema";
+
+// One shell for every root layout. The site has one root layout per language
+// (app/(en)/layout.tsx, app/ko, app/ru, app/vi, app/zh) only so that the
+// server-rendered <html lang> is right for each locale without reading the
+// request (headers()/cookies() in a root layout would turn every static/ISR
+// route dynamic). Everything else about the shell is identical.
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,7 +23,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export const ROOT_METADATA: Metadata = {
   metadataBase: new URL('https://danangmls.com'),
   // Google Search Console ownership (URL-prefix property, added 2026-09-05).
   // Domain-property verification needs a DNS record and danangmls.com's DNS is at
@@ -48,14 +54,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootShell({ lang, children }: { lang: string; children: React.ReactNode }) {
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

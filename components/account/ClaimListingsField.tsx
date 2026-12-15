@@ -3,7 +3,7 @@
 import { forLang } from '@/lib/translations';
 
 import { useState, useTransition } from 'react';
-import { searchClaimNamesAction } from '@/app/account/actions';
+import { searchClaimNamesAction } from '@/app/(en)/account/actions';
 import { inputClass, labelClass, hintClass } from '@/components/account/ui';
 import { ACCOUNT_COPY } from '@/lib/accountCopy';
 import type { Lang } from '@/lib/translations';

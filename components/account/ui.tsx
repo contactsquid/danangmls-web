@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import AgentAvatar from '@/components/AgentAvatar';
-import { signOutAction } from '@/app/account/actions';
+import { signOutAction } from '@/app/(en)/account/actions';
 
 // Shared form styling for the account area, so the sign-up, sign-in, reset and
 // profile screens stay visually identical without repeating class strings.

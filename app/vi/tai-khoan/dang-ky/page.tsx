@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import SignupForm from '@/app/account/signup/SignupForm';
+import SignupForm from '@/app/(en)/account/signup/SignupForm';
 import { AccountShell } from '@/components/account/ui';
 import { getOwnProfile } from '@/lib/agents';
 import { ACCOUNT_COPY, accountPaths } from '@/lib/accountCopy';

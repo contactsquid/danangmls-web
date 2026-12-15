@@ -1,7 +1,7 @@
 import { forLang } from '@/lib/translations';
 import Link from 'next/link';
-import ProfileForm from '@/app/account/profile/ProfileForm';
-import { signOutAction } from '@/app/account/actions';
+import ProfileForm from '@/app/(en)/account/profile/ProfileForm';
+import { signOutAction } from '@/app/(en)/account/actions';
 import DeleteAccount from '@/components/account/DeleteAccount';
 import { ACCOUNT_COPY, accountPaths } from '@/lib/accountCopy';
 import { agentPaths } from '@/lib/agentCopy';

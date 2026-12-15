@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { deleteAccountAction } from '@/app/account/actions';
+import { deleteAccountAction } from '@/app/(en)/account/actions';
 import { ACCOUNT_COPY } from '@/lib/accountCopy';
 import { forLang, type Lang } from '@/lib/translations';
 
