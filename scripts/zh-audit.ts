@@ -8,8 +8,11 @@
  *   - furniture English: UI text still in English (a Task 7 worklist),
  *   - off-locale links: same-site links that leave /zh,
  *   - untranslated listing text: listing title/body that fell back to English
- *     because the sheet has no Zh Title / Zh Text yet. Reported, never fails.
- * Exit 1 if any furniture English or off-locale link remains.
+ *     because the sheet has no Zh Title / Zh Text yet. Reported per page; on the
+ *     grid pages (/zh/for-rent, /zh/for-sale and their facet pages) the share of
+ *     listing-card TITLES that are English is gated: over 10% fails.
+ * Exit 1 if any furniture English or off-locale link remains, a grid page's
+ * English card-title share exceeds 10%, or a sampled page could not be audited.
  *
  * Only server-rendered HTML is audited (what a crawler gets from a plain GET).
  * Text a client component adds after hydration is not seen. <head> title and
@@ -22,7 +25,7 @@
  * ListingCard and ListingDetail put on them.
  */
 
-import { POPULAR_BUILDINGS } from '../lib/buildingDefs';
+import { POPULAR_BUILDINGS, buildingSlug } from '../lib/buildingDefs';
 import { NEIGHBORHOODS } from '../lib/neighborhoods';
 import { FOREIGN_APPROVED_BUILDINGS, FOREIGN_NOT_APPROVED } from '../lib/foreignEligibleBuildings';
 import coords from '../lib/geo/coords.json';
@@ -86,7 +89,7 @@ const SITE_HOSTS = /^https?:\/\/(www\.)?danangmls\.com/i;
 const CJK = /[\u3400-\u9fff]/;
 const ENGLISH = /[A-Za-z]{3,}(?:\s+[A-Za-z]{2,})+/;
 
-interface TextNode { text: string; listing: boolean; where: string; raw?: boolean }
+interface TextNode { text: string; listing: boolean; where: string; raw?: boolean; cardHref?: string }
 interface Link { href: string; inSwitcher: boolean }
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -128,7 +131,8 @@ function extract(html: string): { nodes: TextNode[]; links: Link[] } {
     .replace(/<head\b[\s\S]*?<\/head\s*>/i, '');
   const nodes: TextNode[] = [];
   const links: Link[] = [];
-  const stack: { tag: string; listing: boolean; switcher: boolean }[] = [];
+  // cardHref: set inside a listing card's title link (<a data-listing-text href="/zh/listing/...">).
+  const stack: { tag: string; listing: boolean; switcher: boolean; cardHref?: string }[] = [];
   const tagRe = /<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|<![^>]*>|([^<]+)/g;
   let m: RegExpExecArray | null;
   while ((m = tagRe.exec(html))) {
@@ -136,7 +140,7 @@ function extract(html: string): { nodes: TextNode[]; links: Link[] } {
       const text = decode(m[4]).replace(/\s+/g, ' ').trim();
       if (text) {
         const top = stack[stack.length - 1];
-        nodes.push({ text, listing: !!top?.listing, where: 'text' });
+        nodes.push({ text, listing: !!top?.listing, where: 'text', cardHref: top?.cardHref });
       }
       continue;
     }
@@ -160,7 +164,9 @@ function extract(html: string): { nodes: TextNode[]; links: Link[] } {
     if (tag === 'a' && attrs.href !== undefined) {
       links.push({ href: attrs.href, inSwitcher: switcher || attrs.hreflang !== undefined });
     }
-    if (!VOID.has(tag) && !/\/\s*>$/.test(m[0])) stack.push({ tag, listing, switcher });
+    const cardHref = tag === 'a' && 'data-listing-text' in attrs && /^\/zh\/listing\//.test(attrs.href ?? '')
+      ? attrs.href : parent?.cardHref;
+    if (!VOID.has(tag) && !/\/\s*>$/.test(m[0])) stack.push({ tag, listing, switcher, cardHref });
   }
   return { nodes: [...headNodes, ...nodes], links };
 }
@@ -185,6 +191,19 @@ function isEnglish(text: string, allow: RegExp): boolean {
   // A Latin word glued to Chinese ("出租 Studio").
   return CJK_ADJACENT_LATIN.test(stripped);
 }
+
+// Listing-card titles on a grid page: one entry per card title link, English when it has no
+// Chinese at all and reads as English (a title made only of allowlisted names is not counted).
+const MAX_EN_TITLE_SHARE = 0.10;
+function cardTitles(html: string, allow: RegExp): { href: string; english: boolean }[] {
+  const byHref = new Map<string, string>();
+  for (const n of extract(html).nodes) {
+    if (n.where !== 'text' || !n.cardHref) continue;
+    byHref.set(n.cardHref, `${byHref.get(n.cardHref) ?? ''} ${n.text}`.trim());
+  }
+  return [...byHref].map(([href, text]) => ({ href, english: !CJK.test(text) && isEnglish(text, allow) }));
+}
+const isGridPage = (p: string) => /^\/zh\/for-(rent|sale)(\/|$)/.test(p);
 
 async function get(path: string): Promise<string> {
   const res = await fetch(BASE + path, { redirect: 'follow' });
@@ -248,10 +267,18 @@ async function main() {
   // UI labels, which would otherwise be allowlisted as 'names'.
   const names = sourceNames.length ? [...new Set(sourceNames)] : [...cardNames];
 
+  // A building facet: the first popular-building page the rent grid links to (slugs from lib/buildingDefs.ts).
+  const buildingSlugs = new Set(POPULAR_BUILDINGS.map((b) => buildingSlug(b.name)));
+  const buildingHref = [...rentGrid.matchAll(/href="(\/zh\/for-rent\/([a-z0-9-]+))"/g)]
+    .find((m) => buildingSlugs.has(m[2]))?.[1];
+  if (!buildingHref) console.log('WARN: no building facet link found on /zh/for-rent (building facet NOT audited)');
+
   const pages: string[] = [
     '/zh', '/zh/for-rent', '/zh/for-sale',
     '/zh/for-rent/hai-chau', '/zh/for-rent/apartment', '/zh/for-rent/hai-chau/apartment',
     '/zh/for-sale/hai-chau', '/zh/for-sale/apartment', '/zh/for-sale/hai-chau/apartment',
+    // One bedroom facet, one building facet, one foreign-buyer facet (lib/facets.ts slugs).
+    '/zh/for-rent/2-bedrooms', ...(buildingHref ? [buildingHref] : []), '/zh/for-sale/foreign-buyer-eligible',
     ...(rentSlug ? [rentSlug] : []), ...(saleSlug ? [saleSlug] : []),
     '/zh/agents', ...(agentHref ? [agentHref] : []),
     '/zh/about', '/zh/knowledge', '/zh/contact', '/zh/privacy-policy', '/zh/terms',
@@ -259,22 +286,30 @@ async function main() {
   if (!rentSlug) console.log('WARN: no rental listing link found on /zh/for-rent');
   if (!saleSlug) console.log('WARN: no sale listing link found on /zh/for-sale');
   // A missing agent card/profile means that page was not audited: fail rather than pass silently.
-  const coverageGap = !rentSlug || !saleSlug || !agentHref;
+  const coverageGap = !rentSlug || !saleSlug || !agentHref || !buildingHref;
   if (!agentHref) console.log('WARN: no agent profile link found on /zh/agents (no agents rendered; profile page NOT audited)');
 
   const lists = loadNameAllowlist();
   const allow = allowRe([...lists.names, ...names]);
+
+  // A listing WITHOUT a Zh Title, if the grids link one: its page shows the English fallback.
+  const untitled = [...cardTitles(rentGrid, allow), ...cardTitles(saleGrid, allow)].find((c) => c.english)?.href;
+  if (untitled) pages.splice(pages.indexOf('/zh/agents'), 0, untitled);
+  const untitledNote = untitled
+    ? `listing without zh_title: ${untitled}`
+    : 'listing without zh_title: none linked from /zh/for-rent or /zh/for-sale (every server-rendered card title is Chinese)';
   console.log(`zh audit against ${BASE}`);
+  console.log(untitledNote);
   console.log(`allowlist: agents ${names.length} (source ${sourceNames.length}, rendered cards ${cardNames.size}), ${Object.entries(lists.counts).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 
-  const rows: { page: string; furniture: number; links: number; listing: number }[] = [];
+  const rows: { page: string; furniture: number; links: number; listing: number; titles: string }[] = [];
   let fail = coverageGap;
 
   for (const page of pages) {
     let html: string;
     try { html = await get(page); } catch (e) {
       console.log(`\n=== ${page}\n  FETCH FAILED: ${(e as Error).message}`);
-      rows.push({ page, furniture: -1, links: -1, listing: -1 });
+      rows.push({ page, furniture: -1, links: -1, listing: -1, titles: '-' });
       fail = true;
       continue;
     }
@@ -318,13 +353,23 @@ async function main() {
     off.slice(0, 10).forEach((s) => console.log(`    - ${s}`));
     console.log(`  untranslated listing text: ${listingEn.length}`);
     listingEn.slice(0, 3).forEach((s) => console.log(`    - ${s.slice(0, 100)}`));
-    rows.push({ page, furniture: furniture.length, links: off.length, listing: listingEn.length });
+    let titles = '-';
+    if (isGridPage(page)) {
+      const cards = cardTitles(html, allow);
+      const en = cards.filter((c) => c.english).length;
+      const share = cards.length ? en / cards.length : 0;
+      titles = cards.length ? `${en}/${cards.length} (${(share * 100).toFixed(1)}%)` : '0 cards';
+      const over = share > MAX_EN_TITLE_SHARE;
+      console.log(`  English card titles: ${titles}${over ? ` OVER ${MAX_EN_TITLE_SHARE * 100}%` : ''}`);
+      if (over) fail = true;
+    }
+    rows.push({ page, furniture: furniture.length, links: off.length, listing: listingEn.length, titles });
     if (furniture.length || off.length) fail = true;
   }
 
   console.log('\n=== Totals');
-  console.log('page\tfurniture\toff-locale\tuntranslated-listing');
-  for (const r of rows) console.log(`${r.page}\t${r.furniture}\t${r.links}\t${r.listing}`);
+  console.log('page\tfurniture\toff-locale\tuntranslated-listing\tEnglish-card-titles');
+  for (const r of rows) console.log(`${r.page}\t${r.furniture}\t${r.links}\t${r.listing}\t${r.titles}`);
   const sum = (k: 'furniture' | 'links' | 'listing') => rows.reduce((a, r) => a + Math.max(0, r[k]), 0);
   console.log(`TOTAL\t${sum('furniture')}\t${sum('links')}\t${sum('listing')}`);
   console.log(fail ? '\nFAIL' : '\nPASS');
