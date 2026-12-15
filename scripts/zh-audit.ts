@@ -362,6 +362,11 @@ async function main() {
       const over = share > MAX_EN_TITLE_SHARE;
       console.log(`  English card titles: ${titles}${over ? ` OVER ${MAX_EN_TITLE_SHARE * 100}%` : ''}`);
       if (over) fail = true;
+      // The main hubs always have cards; 0 there means card detection broke, so the gate would be silent.
+      if (!cards.length && /^\/zh\/for-(rent|sale)$/.test(page)) {
+        console.log('  FAIL: no listing cards detected on a hub page (card markup changed?)');
+        fail = true;
+      }
     }
     rows.push({ page, furniture: furniture.length, links: off.length, listing: listingEn.length, titles });
     if (furniture.length || off.length) fail = true;
