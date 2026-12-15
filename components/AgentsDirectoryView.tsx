@@ -35,7 +35,7 @@ export default function AgentsDirectoryView({ profiles, counts, lang }: Props) {
       <p className="text-slate-600 leading-relaxed max-w-3xl mb-8">{t.directoryIntro}</p>
 
       {sorted.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
+        <div data-empty-state className="bg-white rounded-xl border border-slate-200 p-8 text-center">
           <p className="text-slate-600">{t.emptyState}</p>
           <Link href={signupHref} className="text-blue-600 hover:underline mt-2 inline-block">
             {t.createFirst}

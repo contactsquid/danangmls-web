@@ -209,7 +209,8 @@ async function get(path: string): Promise<string> {
   const res = await fetch(BASE + path, { redirect: 'follow' });
   if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
   const finalPath = new URL(res.url).pathname;
-  if (finalPath !== '/zh' && !finalPath.startsWith('/zh/')) throw new Error(`${path} redirected off-locale to ${finalPath}`);
+  const zhRequest = path === '/zh' || path.startsWith('/zh/');
+  if (zhRequest && finalPath !== '/zh' && !finalPath.startsWith('/zh/')) throw new Error(`${path} redirected off-locale to ${finalPath}`);
   return res.text();
 }
 
@@ -285,9 +286,26 @@ async function main() {
   ];
   if (!rentSlug) console.log('WARN: no rental listing link found on /zh/for-rent');
   if (!saleSlug) console.log('WARN: no sale listing link found on /zh/for-sale');
-  // A missing agent card/profile means that page was not audited: fail rather than pass silently.
-  const coverageGap = !rentSlug || !saleSlug || !agentHref || !buildingHref;
-  if (!agentHref) console.log('WARN: no agent profile link found on /zh/agents (no agents rendered; profile page NOT audited)');
+  // Agent profile coverage is judged against English: a site with no agent profiles at all
+  // (en /agents renders no /agent/ link) passes only if zh /agents shows the explicit empty
+  // state (data-empty-state in AgentsDirectoryView). If en has profiles and zh has none, fail.
+  const enAgentsHtml = await get('/agents');
+  const enHasAgents = /href="\/agent\/[^"]+"/.test(enAgentsHtml);
+  const zhEmptyState = /data-empty-state/.test(agentsHtml);
+  let agentGap = false;
+  if (agentHref) {
+    // audited below
+  } else if (enHasAgents) {
+    agentGap = true;
+    console.log('WARN: /agents lists agent profiles but /zh/agents renders none (profile page NOT audited)');
+  } else if (zhEmptyState) {
+    console.log('agent profile: N/A (site has 0 agents)');
+  } else {
+    agentGap = true;
+    console.log('WARN: no agents on /agents or /zh/agents, and /zh/agents shows no empty state (data-empty-state)');
+  }
+  // A missing card/profile means that page was not audited: fail rather than pass silently.
+  const coverageGap = !rentSlug || !saleSlug || agentGap || !buildingHref;
 
   const lists = loadNameAllowlist();
   const allow = allowRe([...lists.names, ...names]);
