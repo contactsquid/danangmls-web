@@ -233,7 +233,7 @@ Also `~/.openclaw/scripts/lotus-groups-apply.js` if its template handling needs 
   1. In the main checkout, `git stash push -u -m "others-wip-zh-<site>"` and record the SHA.
   2. Fast-forward merge `zh-locale`.
   3. `vercel deploy --prod`, then confirm READY.
-  4. `git stash apply <sha>`. The pre-existing ListingDetail hunk has moved to `app/(en)`-independent `components/` with the descriptionFormat feature now committed. If it conflicts, keep the committed version, leave the stash entry in place (do not drop it), and note it in the ledger.
+  4. `git stash apply <sha>`. On saigon/hanoi, the other session's `components/ListingDetail.tsx` hunk and `lib/descriptionFormat.tsx` are the same Rent/Terms feature the port now commits. If the apply conflicts, keep the committed version (`git checkout -- components/ListingDetail.tsx`), leave the stash entry in place (never drop it) so its owner can recover it, and note it in the ledger.
   5. `git push origin main`.
 - [ ] **Step 4: Verify live.**
   - `npx tsx scripts/zh-audit.ts https://<site>` exits 0.
