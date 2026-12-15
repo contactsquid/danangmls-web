@@ -66,6 +66,21 @@ export function bedroomsLabel(type: string, bedrooms: string, t: { br: string; s
   return `${d.count} ${t.br}`;
 }
 
+/** The key-details "Bedrooms" value on a listing page ("Studio", "3 Bedrooms", "3间卧室"), or null for
+ *  no tile. Goes through bedroomsDisplay, so a studio apartment (bedrooms '0') reads as the studio label
+ *  instead of "0 Bedrooms", and land / a house recorded as 0 show nothing. Chinese takes "间卧室" on a
+ *  plain number only, and never "0间卧室" (a 0-bedroom commercial row shows no tile in zh, as on the chip). */
+export function bedroomsDetail(type: string, bedrooms: string, t: { bedrooms: string; studio: string }, lang: string): string | null {
+  const d = bedroomsDisplay(type, bedrooms);
+  if (!d) return null;
+  if ('studio' in d) return t.studio;
+  if (lang === 'zh') {
+    if (!/^\d+$/.test(d.count)) return d.count;
+    return Number(d.count) > 0 ? `${d.count}间卧室` : null;
+  }
+  return `${d.count} ${t.bedrooms}`;
+}
+
 /** Vietnamese title fragment: " studio" / " 3 phòng ngủ" / "" (never "0 phòng ngủ"). */
 export function bedroomsViPhrase(type: string, bedrooms: string): string {
   const d = bedroomsDisplay(type, bedrooms);

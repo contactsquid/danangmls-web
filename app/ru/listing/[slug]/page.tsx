@@ -4,7 +4,7 @@ import { POPULAR_BUILDINGS, buildingMatches, buildingSlug, BUILDING_PAGE_MIN_LIS
 import { canonicalType } from '@/lib/propertyTypes';
 import { getAddressForListing, addressRoute } from '@/lib/addresses';
 import { getSimilarListings } from '@/lib/similarListings';
-import { schemaRooms } from '@/lib/propertyTypes';
+import { schemaRooms, bedroomsDisplay } from '@/lib/propertyTypes';
 import { listingOfferLd, listingImagesLd } from '@/lib/listingSchema';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ListingDetail from '@/components/ListingDetail';
@@ -24,7 +24,8 @@ import { socialImages } from '@/lib/ogImage';
 function ruFallbackTitle(listing: Listing): string {
   const verb  = listing.forSale ? 'Продажа' : 'Аренда';
   const type  = listing.type ? localizeType(listing.type, 'ru') : 'Недвижимость';
-  const beds  = listing.bedrooms ? `, ${listing.bedrooms} спальни` : '';
+  const bd    = bedroomsDisplay(listing.type, listing.bedrooms);
+  const beds  = !bd ? '' : 'studio' in bd ? ', студия' : bd.count === '0' ? '' : `, ${bd.count} спальни`;
   const place = listing.district ? `${localizeDistrict(listing.district, 'ru')}, Дананг` : 'Дананг';
   return `${verb}: ${type}${beds} — ${place}`;
 }

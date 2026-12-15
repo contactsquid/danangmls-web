@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { bedroomsLabel, bedroomsViPhrase } from '@/lib/propertyTypes';
+import { bedroomsLabel, bedroomsViPhrase, bedroomsDetail } from '@/lib/propertyTypes';
 import AdminFbLinkPanel from './AdminFbLinkPanel';
 import ListingMapSection from './ListingMapSection';
 import Carousel from './Carousel';
@@ -124,6 +124,8 @@ export default function ListingDetail({ listing, archived = false, similarListin
   const detailMode = listing.forSale ? 'sale' : 'rent';
   const typeHref = listing.type     ? listingFieldHref('type', listing.type, detailMode, lang) : null;
   const bedsLabel = bedroomsLabel(listing.type, listing.bedrooms, t);
+  // Key-details tile: a studio reads "Studio", never "0 Bedrooms" / "0间卧室".
+  const bedsDetail = bedroomsDetail(listing.type, listing.bedrooms, t, lang);
   const bedsKey = bedsLabel === t.studio ? 'studio' : String(listing.bedrooms);   // studio → /studio page
   const bedsHref = listing.bedrooms ? listingFieldHref('bedrooms', bedsKey, detailMode, lang) : null;
   const distHref = listing.district ? listingFieldHref('district', listing.district, detailMode, lang) : null;
@@ -282,10 +284,10 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 )}
               </div>
             )}
-            {listing.bedrooms && (
+            {bedsDetail && (
               <div>
                 <p className="text-xs text-slate-400 mb-1">{t.bedrooms}</p>
-                <p className="font-semibold text-slate-800">{lang === 'zh' ? (/^\d+$/.test(String(listing.bedrooms).trim()) ? `${String(listing.bedrooms).trim()}间卧室` : listing.bedrooms) : `${listing.bedrooms} ${t.bedrooms}`}</p>
+                <p className="font-semibold text-slate-800">{bedsDetail}</p>
               </div>
             )}
             {listing.agent && (

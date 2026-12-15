@@ -4,7 +4,7 @@ import { POPULAR_BUILDINGS, buildingMatches, buildingSlug, BUILDING_PAGE_MIN_LIS
 import { canonicalType } from '@/lib/propertyTypes';
 import { getAddressForListing, addressRoute } from '@/lib/addresses';
 import { getSimilarListings } from '@/lib/similarListings';
-import { schemaRooms } from '@/lib/propertyTypes';
+import { schemaRooms, bedroomsDisplay } from '@/lib/propertyTypes';
 import { listingOfferLd, listingImagesLd } from '@/lib/listingSchema';
 import { notFound, permanentRedirect } from 'next/navigation';
 import ListingDetail from '@/components/ListingDetail';
@@ -25,7 +25,8 @@ import { socialImages } from '@/lib/ogImage';
 function koFallbackTitle(listing: Listing): string {
   const verb  = listing.forSale ? '매매' : '임대';
   const type  = listing.type ? localizeType(listing.type, 'ko') : '부동산';
-  const beds  = listing.bedrooms ? `침실 ${listing.bedrooms}개` : '';
+  const bd    = bedroomsDisplay(listing.type, listing.bedrooms);
+  const beds  = !bd ? '' : 'studio' in bd ? '원룸' : bd.count === '0' ? '' : `침실 ${bd.count}개`;
   const place = listing.district ? localizeDistrict(listing.district, 'ko') : '';
   return ['다낭', place, beds, type, verb].filter(Boolean).join(' ');
 }
