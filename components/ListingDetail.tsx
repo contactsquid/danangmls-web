@@ -16,7 +16,7 @@ import { isBelowServiceFloor, isApprovedAgent, AGENCY_PHONE, displayAgentName } 
 import type { Listing } from '@/lib/types';
 import { forLang } from '@/lib/translations';
 import { mainPrice, refPrice } from '@/lib/appPrice';
-import { convertPrice, localizeType, localizeDistrict, localizedAltPrefix, firstImageAltPrefix, localizedTitle, localizedText } from '@/lib/price';
+import { convertPrice, localizeType, localizeDistrict, localizedAltPrefix, firstImageAltPrefix, localizedTitle, localizedText, zhAltPrefix } from '@/lib/price';
 import { getDistrict, districtCopy } from '@/lib/districts';
 import { getListingNote } from '@/lib/listingNotes';
 import { listingFieldHref, facetUrl, FOREIGN_FACET, facetBase } from '@/lib/facets';
@@ -46,7 +46,8 @@ interface Props {
   /** The building record (/apartmentdetails/<building>) for an apartment listing. Fine on ACTIVE listings too:
    *  a building's address doesn't reveal the unit (Blake, 2026-10-22). Houses never get this. */
   /** `units`/`unitsHref`: the building's live listings of this listing's kind (rent or sale) and their facet page. */
-  building?: { name: string; href: string; units: number; unitsHref: string };
+  /** `href` is omitted where the building record has no page in this language (zh). */
+  building?: { name: string; href?: string; units: number; unitsHref: string };
 }
 
 // Vietnamese fallback title for listings without vi_title — keeps the H1
@@ -69,6 +70,7 @@ function districtHeading(name: string, lang: string): string {
   if (lang === 'vi') return `Tìm hiểu khu vực ${name}, Đà Nẵng`;
   if (lang === 'ko') return `다낭 ${name} 지역 안내`;
   if (lang === 'ru') return `О районе ${name}, Дананг`;
+  if (lang === 'zh') return `岘港${name}区域介绍`;
   return `About ${name} District, Da Nang`;
 }
 
@@ -126,8 +128,8 @@ export default function ListingDetail({ listing, archived = false, similarListin
   const bedsHref = listing.bedrooms ? listingFieldHref('bedrooms', bedsKey, detailMode, lang) : null;
   const distHref = listing.district ? listingFieldHref('district', listing.district, detailMode, lang) : null;
   const browseVerb = listing.forSale
-    ? forLang({ en: 'for sale', vi: 'đang bán', ko: '매매', ru: 'на продажу' }, lang)
-    : forLang({ en: 'rentals', vi: 'cho thuê', ko: '임대', ru: 'в аренду' }, lang);
+    ? forLang({ en: 'for sale', vi: 'đang bán', ko: '매매', ru: 'на продажу', zh: '出售房源' }, lang)
+    : forLang({ en: 'rentals', vi: 'cho thuê', ko: '임대', ru: 'в аренду', zh: '出租房源' }, lang);
   const districtInfo = getDistrict(listing.district);
 
   const altPrefix = localizedAltPrefix(
@@ -159,6 +161,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
               vi: 'Tin đăng này không còn hiệu lực',
               ko: '이 매물은 더 이상 제공되지 않습니다',
               ru: 'Это объявление больше не актуально',
+              zh: '该房源已下架',
             }, lang)}
           </p>
           <p className="leading-relaxed">
@@ -167,11 +170,12 @@ export default function ListingDetail({ listing, archived = false, similarListin
               vi: 'Bất động sản này đã rút khỏi thị trường. Thông tin bên dưới được lưu lại để bạn tham khảo; bạn có thể xem các tin tương tự ở cuối trang hoặc toàn bộ tin đang đăng.',
               ko: '이 매물은 현재 거래가 종료되었습니다. 아래 정보는 참고용으로 보관되어 있습니다. 비슷한 매물은 아래에서, 현재 가능한 매물은 전체 목록에서 확인하세요.',
               ru: 'Объект снят с рынка. Информация ниже сохранена для справки — посмотрите похожие объекты ниже или весь актуальный список.',
+              zh: '这套房子已不在租售。以下信息仅供参考，可以往下看相似房源，或查看全部在线房源。',
             }, lang)}
           </p>
           {historyHref && (
             <Link href={historyHref} className="mt-2 inline-block font-semibold text-blue-700 hover:underline">
-              {forLang({ en: "See this property's history", vi: 'Xem lịch sử của căn nhà này', ko: '이 부동산의 이력 보기', ru: 'История этого объекта' }, lang)} →
+              {forLang({ en: "See this property's history", vi: 'Xem lịch sử của căn nhà này', ko: '이 부동산의 이력 보기', ru: 'История этого объекта', zh: '查看这处房产的历史记录' }, lang)} →
             </Link>
           )}
         </div>
@@ -191,7 +195,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
           {archived && (
             <span className="pointer-events-none absolute top-4 left-4 z-10 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900 shadow">
               <span className="h-2 w-2 rounded-full bg-slate-500" aria-hidden="true" />
-              {forLang({ en: 'Off market', vi: 'Ngừng giao dịch', ko: '거래 종료', ru: 'Снято с продажи' }, lang)}
+              {forLang({ en: 'Off market', vi: 'Ngừng giao dịch', ko: '거래 종료', ru: 'Снято с продажи', zh: '已下架' }, lang)}
             </span>
           )}
         </div>
@@ -200,14 +204,14 @@ export default function ListingDetail({ listing, archived = false, similarListin
           {/* Price + badges */}
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <p className="text-3xl font-bold text-slate-900">
-              {displayPrice ? <>{displayPrice}{refText && <span className="text-slate-500 text-lg font-normal">  {refText}</span>}</> : <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу' }, lang)}</span>}
+              {displayPrice ? <>{displayPrice}{refText && lang === 'zh' && <wbr />}{refText && <span className={`text-slate-500 text-lg font-normal${lang === 'zh' ? ' whitespace-nowrap' : ''}`}>  {refText}</span>}</> : <span className="text-slate-400 text-xl font-normal">{forLang({ en: 'Price on request', vi: 'Giá liên hệ', ko: '가격 문의', ru: 'Цена по запросу', zh: '价格面议' }, lang)}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
               {listing.type && (
                 typeHref ? (
                   <Link
                     href={typeHref}
-                    title={lang === 'vi' ? `Xem tất cả ${localizeType(listing.type, lang)} ${browseVerb}` : `Browse all ${localizeType(listing.type, lang)} ${browseVerb}`}
+                    title={lang === 'zh' ? `查看全部${localizeType(listing.type, lang)}${browseVerb}` : lang === 'vi' ? `Xem tất cả ${localizeType(listing.type, lang)} ${browseVerb}` : `Browse all ${localizeType(listing.type, lang)} ${browseVerb}`}
                     className="bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full hover:bg-blue-100 hover:underline transition-colors"
                   >
                     {localizeType(listing.type, lang)}
@@ -222,7 +226,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 bedsHref ? (
                   <Link
                     href={bedsHref}
-                    title={bedsKey === 'studio' ? (lang === 'vi' ? `Xem căn hộ studio ${browseVerb}` : `Browse studio apartments ${browseVerb}`) : lang === 'vi' ? `Xem bất động sản ${listing.bedrooms} phòng ngủ ${browseVerb}` : `Browse ${listing.bedrooms}-bedroom ${browseVerb}`}
+                    title={lang === 'zh' ? (bedsKey === 'studio' ? `查看开间${browseVerb}` : `查看${listing.bedrooms}室${browseVerb}`) : bedsKey === 'studio' ? (lang === 'vi' ? `Xem căn hộ studio ${browseVerb}` : `Browse studio apartments ${browseVerb}`) : lang === 'vi' ? `Xem bất động sản ${listing.bedrooms} phòng ngủ ${browseVerb}` : `Browse ${listing.bedrooms}-bedroom ${browseVerb}`}
                     className="bg-slate-100 text-slate-600 text-xs font-medium px-3 py-1 rounded-full hover:bg-slate-200 hover:underline transition-colors"
                   >
                     🛏 {bedsLabel}
@@ -248,17 +252,17 @@ export default function ListingDetail({ listing, archived = false, similarListin
             <div className="mb-2 flex flex-col items-start gap-1">
               {building.units > 1 && (
                 <Link href={building.unitsHref} className="text-sm font-semibold text-blue-700 hover:underline">
-                  {forLang({ en: `See all ${building.units} units available in ${building.name}`, vi: `Xem tất cả ${building.units} căn đang có tại ${building.name}`, ko: `${building.name} 매물 ${building.units}개 모두 보기`, ru: `Все предложения в ${building.name} (${building.units})` }, lang)} →
+                  {forLang({ en: `See all ${building.units} units available in ${building.name}`, vi: `Xem tất cả ${building.units} căn đang có tại ${building.name}`, ko: `${building.name} 매물 ${building.units}개 모두 보기`, ru: `Все предложения в ${building.name} (${building.units})`, zh: `查看 ${building.name} 全部 ${building.units} 条在线房源` }, lang)} →
                 </Link>
               )}
-              <Link href={building.href} className="text-sm font-semibold text-blue-700 hover:underline">
-                {forLang({ en: `${building.name}: building record and listing history`, vi: `${building.name}: lịch sử tin đăng của tòa nhà`, ko: `${building.name}: 건물 매물 이력`, ru: `${building.name}: история объявлений в здании` }, lang)} →
-              </Link>
+              {building.href && <Link href={building.href} className="text-sm font-semibold text-blue-700 hover:underline">
+                {forLang({ en: `${building.name}: building record and listing history`, vi: `${building.name}: lịch sử tin đăng của tòa nhà`, ko: `${building.name}: 건물 매물 이력`, ru: `${building.name}: история объявлений в здании`, zh: `${building.name}：楼盘档案与房源历史` }, lang)} →
+              </Link>}
             </div>
           )}
           {(listing.type || listing.district) && (
             <h2 className="text-base font-medium text-slate-500 mb-6">
-              {[
+              {lang === 'zh' ? zhAltPrefix(0, listing.type, listing.district, listing.forSale) : [
                 listing.type  ? localizeType(listing.type, lang)                             : null,
                 listing.forSale ? (lang === 'vi' ? 'bán tại' : 'for sale in') : (lang === 'vi' ? 'cho thuê tại' : 'for rent in'),
                 (listing.district ? localizeDistrict(listing.district, lang) + ', ' : '') + ({ vi: 'Đà Nẵng, Việt Nam', ko: '베트남 다낭', ru: 'Дананг, Вьетнам' }[lang as string] ?? 'Da Nang, Vietnam'),
@@ -281,7 +285,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
             {listing.bedrooms && (
               <div>
                 <p className="text-xs text-slate-400 mb-1">{t.bedrooms}</p>
-                <p className="font-semibold text-slate-800">{listing.bedrooms} {t.bedrooms}</p>
+                <p className="font-semibold text-slate-800">{lang === 'zh' ? (/^\d+$/.test(String(listing.bedrooms).trim()) ? `${String(listing.bedrooms).trim()}间卧室` : listing.bedrooms) : `${listing.bedrooms} ${t.bedrooms}`}</p>
               </div>
             )}
             {listing.agent && (
@@ -291,11 +295,12 @@ export default function ListingDetail({ listing, archived = false, similarListin
                     one. Most sheet agents never signed up, so this stays plain
                     text for the majority of listings. */}
                 {agentSlug ? (
-                  <Link href={`/agent/${agentSlug}`} className="font-semibold text-blue-700 hover:underline">
+                  <Link data-listing-text href={lang === 'zh' ? `/zh/agent/${agentSlug}` : `/agent/${agentSlug}`} className="font-semibold text-blue-700 hover:underline">
                     {displayAgentName(listing.agent)}
                   </Link>
                 ) : (
-                  <p className="font-semibold text-slate-800">{displayAgentName(listing.agent)}</p>
+                  // Scraped agent name from the sheet (listing data, not page copy).
+                  <p data-listing-text className="font-semibold text-slate-800">{displayAgentName(listing.agent)}</p>
                 )}
               </div>
             )}
@@ -371,7 +376,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
 
           {/* Per-listing highlighted note (e.g. flexible lease, recent renovation) */}
           {(() => {
-            const note = getListingNote(listing.slug, lang === 'vi' ? 'vi' : 'en');
+            const note = getListingNote(listing.slug, lang);
             if (!note) return null;
             return (
               <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
@@ -398,6 +403,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
                     vi: '* Giá thuê áp dụng cho hợp đồng 1 năm; thuê ngắn hạn giá có thể cao hơn.',
                     ko: '* 임대료는 1년 계약 기준입니다. 단기 임대의 경우 임대료가 올라갈 수 있습니다.',
                     ru: '* Стоимость указана для аренды на 1 год. При более коротком сроке она может быть выше.',
+                    zh: '* 租金按一年租期计算，租期较短时租金可能会上调。',
                   }, lang)}
                 </p>
               )}
@@ -425,13 +431,14 @@ export default function ListingDetail({ listing, archived = false, similarListin
 
           {/* Agent awareness callout */}
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900">
-            <p className="font-semibold mb-1">⚠️ {forLang({ en: 'Browsing Facebook for listings?', vi: 'Bạn đang tìm nhà trên Facebook?', ko: '페이스북에서 매물을 찾고 계신가요?', ru: 'Ищете жильё в Facebook?' }, lang)}</p>
+            <p className="font-semibold mb-1">⚠️ {forLang({ en: 'Browsing Facebook for listings?', vi: 'Bạn đang tìm nhà trên Facebook?', ko: '페이스북에서 매물을 찾고 계신가요?', ru: 'Ищете жильё в Facebook?', zh: '在 Facebook 上找房？' }, lang)}</p>
             <p className="leading-relaxed">
               {forLang({
                 en: 'Be aware of the risks of using unverified agents. ',
                 vi: 'Hãy cẩn trọng khi làm việc với môi giới chưa được xác minh. ',
                 ko: '검증되지 않은 중개인을 이용할 때의 위험을 알아두세요. ',
                 ru: 'Помните о рисках при работе с непроверенными агентами. ',
+                zh: '请留意与未经核实的中介打交道的风险。',
               }, lang)}
               <a
                 href="https://danang.homes/renting-in-da-nang-agents-on-facebook-vs-trusted-professionals/"
@@ -439,7 +446,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 rel="noopener noreferrer"
                 className="font-semibold underline hover:text-amber-700"
               >
-                {forLang({ en: 'Read our guide before you proceed →', vi: 'Đọc hướng dẫn trước khi giao dịch →', ko: '진행하기 전에 안내를 읽어보세요 →', ru: 'Прочитайте наш гид, прежде чем продолжить →' }, lang)}
+                {forLang({ en: 'Read our guide before you proceed →', vi: 'Đọc hướng dẫn trước khi giao dịch →', ko: '진행하기 전에 안내를 읽어보세요 →', ru: 'Прочитайте наш гид, прежде чем продолжить →', zh: '下一步之前，请先看我们的指南 →' }, lang)}
               </a>
             </p>
           </div>
@@ -454,8 +461,8 @@ export default function ListingDetail({ listing, archived = false, similarListin
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
               {listing.forSale
-                ? forLang({ en: 'View more properties for sale in Da Nang', vi: 'Xem thêm bất động sản đang bán tại Đà Nẵng', ko: '다낭 매매 매물 더 보기', ru: 'Смотреть больше объектов на продажу в Дананге' }, lang)
-                : forLang({ en: 'View more rentals in Da Nang', vi: 'Xem thêm nhà cho thuê tại Đà Nẵng', ko: '다낭 임대 매물 더 보기', ru: 'Смотреть больше вариантов аренды в Дананге' }, lang)}
+                ? forLang({ en: 'View more properties for sale in Da Nang', vi: 'Xem thêm bất động sản đang bán tại Đà Nẵng', ko: '다낭 매매 매물 더 보기', ru: 'Смотреть больше объектов на продажу в Дананге', zh: '查看更多岘港出售房源' }, lang)
+                : forLang({ en: 'View more rentals in Da Nang', vi: 'Xem thêm nhà cho thuê tại Đà Nẵng', ko: '다낭 임대 매물 더 보기', ru: 'Смотреть больше вариантов аренды в Дананге', zh: '查看更多岘港出租房源' }, lang)}
             </Link>
           </div>
         </div>
@@ -465,7 +472,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
       {similarListings.length > 0 && (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-10 mb-12">
           <h2 className="text-lg font-bold text-slate-800 mb-5">
-            {forLang({ en: 'Similar Listings', vi: 'Tin đăng tương tự', ko: '비슷한 매물', ru: 'Похожие объекты' }, lang)}
+            {forLang({ en: 'Similar Listings', vi: 'Tin đăng tương tự', ko: '비슷한 매물', ru: 'Похожие объекты', zh: '相似房源' }, lang)}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {similarListings.map(l => (

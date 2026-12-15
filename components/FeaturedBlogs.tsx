@@ -29,14 +29,14 @@ export default function FeaturedBlogs({ posts }: { posts: FeaturedBlogPost[] }) 
 
   // Blog posts themselves are English/Vietnamese only (they live on danang.homes),
   // but the date should still read natively for ko/ru.
-  const dateLocale = forLang({ en: 'en-US', vi: 'vi-VN', ko: 'ko-KR', ru: 'ru-RU' }, lang);
+  const dateLocale = forLang({ en: 'en-US', vi: 'vi-VN', ko: 'ko-KR', ru: 'ru-RU', zh: 'zh-CN' }, lang);
   const blogBase = isVi ? 'https://danang.homes/vi/blog' : 'https://danang.homes/blog';
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-baseline justify-between mb-6">
         <h2 className="text-2xl font-bold text-slate-900">
-          {forLang({ en: 'From Our Blog', vi: 'Từ blog', ko: '블로그', ru: 'Наш блог' }, lang)}
+          {forLang({ en: 'From Our Blog', vi: 'Từ blog', ko: '블로그', ru: 'Наш блог', zh: '博客文章' }, lang)}
         </h2>
         <a
           href={isVi ? 'https://danang.homes/vi/blog' : 'https://danang.homes/blog'}
@@ -44,15 +44,19 @@ export default function FeaturedBlogs({ posts }: { posts: FeaturedBlogPost[] }) 
           rel="noopener noreferrer"
           className="text-sm font-medium text-blue-600 hover:text-blue-800"
         >
-          {forLang({ en: 'See all →', vi: 'Xem tất cả →', ko: '전체 보기 →', ru: 'Все статьи →' }, lang)}
+          {forLang({ en: 'See all →', vi: 'Xem tất cả →', ko: '전체 보기 →', ru: 'Все статьи →', zh: '查看全部 →' }, lang)}
         </a>
       </div>
+      {lang === 'zh' && <p className="-mt-4 mb-6 text-sm text-slate-500">博客文章目前只有英文版。</p>}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {shown.map(post => {
           const title = (isVi && post.vi_title) || post.title;
           const excerpt = (isVi && post.vi_excerpt) || post.excerpt;
           return (
+            // Post titles/excerpts are the blog's own (English/Vietnamese) text, not page
+            // copy: marked like listing text so the zh audit reports them as untranslated content.
             <a
+              data-listing-text
               key={post.slug}
               href={`${blogBase}/${post.slug}`}
               target="_blank"

@@ -1,7 +1,7 @@
 import { getListings, getForSaleListings } from '@/lib/sheets';
 import { POPULAR_BUILDINGS, buildingMatches, buildingSlug, BUILDING_PAGE_MIN_LISTINGS } from '@/lib/buildingDefs';
 import { canonicalType } from '@/lib/propertyTypes';
-import { getAddressForListing, addressRoute } from '@/lib/addresses';
+import { getAddressForListing } from '@/lib/addresses';
 import { getSimilarListings } from '@/lib/similarListings';
 import { schemaRooms } from '@/lib/propertyTypes';
 import { listingOfferLd, listingImagesLd } from '@/lib/listingSchema';
@@ -18,6 +18,7 @@ import { isBelowServiceFloor } from '@/lib/agentContact';
 import { agentHasWhatsApp, agentFallbackForPost } from '@/lib/agentChannels';
 import { socialImages } from '@/lib/ogImage';
 import { zhAlternates } from '@/lib/zhAlternates';
+import { mainPrice } from '@/lib/appPrice';
 
 // Chinese fallback title for listings without zh_title. Reads as a Chinese
 // search phrase ("岘港海洲3室住宅出租") rather than a translated English
@@ -53,7 +54,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!listing) return { title: '未找到房源' };
   const displayTitle = listing.zh_title || zhFallbackTitle(listing);
   const ogImage = getShareableImage(listing.images);
-  const description = (listing.zh_text || listing.text).slice(0, 160) || `${listing.type} — ${listing.district}. ${listing.price}.`;
+  // Chinese only: the listing's own zh text, else a generated Chinese line (never the English body).
+  const price = listing.price ? mainPrice(listing.price, listing.forSale, 'zh') : null;
+  const description = listing.zh_text?.slice(0, 160)
+    || `${zhFallbackTitle(listing)}${price ? `，${price}` : ''}。查看照片、位置和中介联系方式，房源每天更新。`;
   return {
     title: displayTitle,
     description,
@@ -157,10 +161,13 @@ export default async function ZHListingPage({ params }: Props) {
   const bdef = canonicalType(listing.type, listing.forSale) === 'Apartment' ? POPULAR_BUILDINGS.find(b => buildingMatches(b, listing!)) : undefined;
   const sameKind = bdef ? listings.filter(l => buildingMatches(bdef, l) && Boolean(l.forSale) === Boolean(listing!.forSale)) : [];
   const building = bdef && listings.filter(l => buildingMatches(bdef, l)).length >= BUILDING_PAGE_MIN_LISTINGS
-    ? { name: bdef.name, href: `/apartmentdetails/${buildingSlug(bdef.name)}`, units: sameKind.length,
+    // No building-record link on /zh: /apartmentdetails has no Chinese page yet, and the zh
+    // pages only link within /zh. The building's own zh facet page (unitsHref) stays.
+    ? { name: bdef.name, units: sameKind.length,
         unitsHref: `${listing.forSale ? '/zh/for-sale' : '/zh/for-rent'}/${buildingSlug(bdef.name)}` } : undefined;
   // Agents keep addresses secret, so ONLY an off-market (archived) listing links to its history page (Blake, 2026-10-22).
-  const historyHref = addr && archived ? `/${addressRoute(listing)}/${addr.addrSlug}` : undefined;
+  // Property-history pages are English-only, so /zh does not link to them (zh links stay within /zh).
+  const historyHref = undefined;
   // A posted address pins the map: exact from Blake's Maps link, else the street. The address itself is not shown.
   if (addr?.geo) listing = { ...listing, geo: [addr.geo.lat, addr.geo.lng, addr.geo.precision], geoLabel: addr.geo.precision === 0 ? '' : (addr.geo.label || ''), geoArea: '' };
   return (

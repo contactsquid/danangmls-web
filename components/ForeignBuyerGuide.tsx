@@ -145,14 +145,14 @@ const T = {
     rules: [
       ['谁可以买', '获准入境越南的外国个人（持有效护照并有入境章；享有外交特权和豁免的人员除外），以及在越南经营的外国机构。'],
       ['能买什么', '已向外国人开放的商品房项目中的公寓，以及独栋住宅或别墅。不能购买土地，国防、安全区域内的房产也不在此列。'],
-      ['配额上限', '同一栋楼内，外国人合计最多可持有 30% 的公寓。住宅和别墅：最多为一个项目的 10%，且同一坊（phường）内不超过 250 套。'],
+      ['配额上限', '同一栋楼内，外国人合计最多可持有 30% 的公寓。住宅和别墅：最多为一个项目的 10%，且同一个坊内不超过 250 套。'],
       ['产权年限', '你会拿到产权证（俗称“粉红本”），自签发之日起最长 50 年，可续期一次。越南业主则是长期产权。'],
       ['出租与转让', '房子可以出租、出售、赠与或由继承人继承。卖给越南买家，对方获得长期产权；卖给外国买家，对方承接剩余年限。'],
     ],
     stepsH: '买房流程',
     steps: [
       '先确认项目在下方的市政府名单上，并请中介向楼盘物业确认外国人配额是否还有剩余。',
-      '签订定金协议，再签买卖合同（SPA）：买新房和开发商签，买二手房则和业主签经公证的合同。',
+      '签订定金协议，再签买卖合同：买新房和开发商签，买二手房则和业主签经公证的合同。',
       '通过越南境内的银行账户以越南盾付款，并保留转账凭证，以后把卖房款汇出境外时会用到。',
       '由开发商或卖方向岘港土地登记办公室申请以你的名字办理粉红本。',
     ],
@@ -168,7 +168,7 @@ const T = {
     unlistedNote: '这些项目有中介向外国人推荐，但并未出现在建设厅公布的任何名单中。交定金前，请向开发商索取该项目允许外国人持有的批准文件。',
     notH: '不对外国人开放的项目',
     leaseH: '长期租赁和产权有什么不同？',
-    lease: '表中标注“长期租赁”的项目位于商业或旅游用地上，不属于住宅，因此不会出现在市政府的住宅名单中。外国人仍然可以购买，但签的是长期租赁合同或酒店式公寓（condotel）合同（通常最长 50 年），而不是拿粉红本。你的权益完全取决于合同条款，签约前务必请律师把关。',
+    lease: '表中标注“长期租赁”的项目位于商业或旅游用地上，不属于住宅，因此不会出现在市政府的住宅名单中。外国人仍然可以购买，但签的是长期租赁合同或酒店式公寓合同（通常最长 50 年），而不是拿粉红本。你的权益完全取决于合同条款，签约前务必请律师把关。',
     source: '资料来源：岘港建设厅第 1 至第 7 批公告（2019–2026 年）；《2023 年住房法》。最后核实日期：2026 年 10 月 25 日。本文仅供参考，不构成法律意见。',
   },
 };
@@ -295,7 +295,7 @@ export default function ForeignBuyerGuide({ lang, forSale }: { lang: Lang; forSa
                     <tr key={b.name} className="border-b border-slate-100 last:border-0 align-top">
                       <td className="px-2 py-2.5">
                         <span className="font-semibold text-slate-900">{b.name}</span>
-                        {b.officialName && <span className="block text-xs text-slate-500">{t.official}: {OFFICIAL[lang]?.[b.officialName] ?? b.officialName}</span>}
+                        {b.officialName && <span className="block text-xs text-slate-500">{t.official}{lang === 'zh' ? '：' : ': '}{OFFICIAL[lang]?.[b.officialName] ?? b.officialName}</span>}
                       </td>
                       <td className="px-2 py-2.5 whitespace-nowrap">{b.district && (DISTRICT[lang]?.[b.district] ?? b.district)}</td>
                       <td className="px-2 py-2.5 whitespace-nowrap">{status(b)}</td>

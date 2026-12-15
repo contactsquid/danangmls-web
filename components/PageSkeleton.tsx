@@ -26,10 +26,11 @@ function CardSkeleton() {
   );
 }
 
-export default function PageSkeleton({ variant = 'grid' }: { variant?: 'grid' | 'detail' }) {
+// label: the screen-reader text, passed by each locale's loading.tsx (server component, no URL hook).
+export default function PageSkeleton({ variant = 'grid', label = 'Loading…' }: { variant?: 'grid' | 'detail'; label?: string }) {
   return (
     <div className="flex-1 bg-slate-50 animate-pulse" aria-busy="true" aria-live="polite">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{label}</span>
 
       {variant === 'grid' ? (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">

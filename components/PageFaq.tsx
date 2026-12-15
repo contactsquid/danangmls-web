@@ -6,7 +6,7 @@ import { renderInline } from '@/lib/inlineFormat';
 // Styled FAQ accordion (native <details>, no JS) + FAQPage JSON-LD for rich
 // results, with a property photo alongside so the section isn't text-only.
 export default function PageFaq({ mode, image, faqOverride }: { mode: 'rent' | 'sale'; image?: string; faqOverride?: { heading: string; faq: { q: string; a: string }[] } }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const heading = faqOverride?.heading ?? (mode === 'rent' ? t.rentFaqHeading : t.saleFaqHeading);
   const faqs = faqOverride?.faq ?? (mode === 'rent' ? t.rentFaq : t.saleFaq);
   if (!faqs || faqs.length === 0) return null;
@@ -30,7 +30,7 @@ export default function PageFaq({ mode, image, faqOverride }: { mode: 'rent' | '
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={image}
-            alt="Property in Da Nang, Vietnam"
+            alt={lang === 'zh' ? '越南岘港房产' : 'Property in Da Nang, Vietnam'}
             loading="lazy"
             className="w-full rounded-2xl object-cover shadow-sm border border-slate-200 aspect-[16/10] lg:aspect-auto lg:h-full"
           />

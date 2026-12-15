@@ -64,6 +64,7 @@ export default function AgentContact({ agents, listing, lang, agentName = null }
           vi: 'Thông tin liên hệ',
           ko: '연락처 정보',
           ru: 'Контактная информация',
+          zh: '联系方式',
         }, lang)}
       </h2>
 
@@ -77,11 +78,11 @@ export default function AgentContact({ agents, listing, lang, agentName = null }
                 putting a scraped agent's name above it would imply it is theirs. */}
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-2">
               {agent.name && (agent.profileSlug ? (
-                <Link href={`/agent/${agent.profileSlug}`} className="font-semibold text-blue-700 hover:underline">
+                <Link data-listing-text href={lang === 'zh' ? `/zh/agent/${agent.profileSlug}` : `/agent/${agent.profileSlug}`} className="font-semibold text-blue-700 hover:underline">
                   {agent.name}
                 </Link>
               ) : (
-                <span className="font-semibold text-slate-800">{agent.name}</span>
+                <span data-listing-text className="font-semibold text-slate-800">{agent.name}</span>
               ))}
               {agent.phone && <span className="text-xs text-slate-500">{formatVnPhone(agent.phone)}</span>}
             </div>
@@ -117,7 +118,7 @@ export default function AgentContact({ agents, listing, lang, agentName = null }
                 onClick={onContact('sms')}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
               >
-                {forLang({ en: 'Message', vi: 'Nhắn tin', ko: '문자', ru: 'Написать' }, lang)}
+                {forLang({ en: 'Message', vi: 'Nhắn tin', ko: '문자', ru: 'Написать', zh: '发消息' }, lang)}
               </a>
               </>)}
               {/* No number on file for this agent: their Facebook Messenger is the
@@ -141,7 +142,7 @@ export default function AgentContact({ agents, listing, lang, agentName = null }
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white text-slate-700 border border-slate-200 text-sm font-semibold hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
                 >
-                  {forLang({ en: 'Website', vi: 'Website', ko: '웹사이트', ru: 'Сайт' }, lang)}
+                  {forLang({ en: 'Website', vi: 'Website', ko: '웹사이트', ru: 'Сайт', zh: '网站' }, lang)}
                 </a>
               )}
             </div>
@@ -182,6 +183,7 @@ function CopyEnquiry({ text, lang }: { text: string; lang: Lang }) {
           vi: 'Tin nhắn cho môi giới:',
           ko: '중개인에게 보낼 메시지:',
           ru: 'Сообщение агенту:',
+          zh: '发给中介的消息：',
         }, lang)}
       </p>
       <p className="text-sm text-slate-700 bg-white border border-blue-100 rounded-lg p-3 whitespace-pre-line break-words">
@@ -194,8 +196,8 @@ function CopyEnquiry({ text, lang }: { text: string; lang: Lang }) {
         className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 rounded"
       >
         {copied
-          ? forLang({ en: 'Copied', vi: 'Đã sao chép', ko: '복사됨', ru: 'Скопировано' }, lang)
-          : forLang({ en: 'Copy message', vi: 'Sao chép tin nhắn', ko: '메시지 복사', ru: 'Скопировать' }, lang)}
+          ? forLang({ en: 'Copied', vi: 'Đã sao chép', ko: '복사됨', ru: 'Скопировано', zh: '已复制' }, lang)
+          : forLang({ en: 'Copy message', vi: 'Sao chép tin nhắn', ko: '메시지 복사', ru: 'Скопировать', zh: '复制消息' }, lang)}
       </button>
     </div>
   );

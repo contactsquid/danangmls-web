@@ -41,12 +41,12 @@ export default function HomeMap({ rentals, forSale, rentTotal, saleTotal }: { re
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3 text-sm">
         <span className="inline-flex items-center gap-1.5 text-slate-600">
           <span className="inline-block w-3 h-3 rounded-full bg-blue-600" aria-hidden="true" />
-          {forLang({ en: 'For rent', vi: 'Cho thuê', ko: '임대', ru: 'Аренда' }, lang)}{' '}
+          {forLang({ en: 'For rent', vi: 'Cho thuê', ko: '임대', ru: 'Аренда', zh: '出租' }, lang)}{' '}
           <span className="font-semibold text-slate-800">({rentTotal.toLocaleString('en-US')})</span>
         </span>
         <span className="inline-flex items-center gap-1.5 text-slate-600">
           <span className="inline-block w-3 h-3 rounded-full bg-emerald-600" aria-hidden="true" />
-          {forLang({ en: 'For sale', vi: 'Bán', ko: '매매', ru: 'Продажа' }, lang)}{' '}
+          {forLang({ en: 'For sale', vi: 'Bán', ko: '매매', ru: 'Продажа', zh: '出售' }, lang)}{' '}
           <span className="font-semibold text-slate-800">({saleTotal.toLocaleString('en-US')})</span>
         </span>
       </div>

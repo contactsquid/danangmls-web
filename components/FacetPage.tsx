@@ -87,7 +87,8 @@ export default async function FacetPage({ mode, lang, filterSlug }: { mode: Mode
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
       <PageHero mode={mode} count={filtered.length} h1Override={c.h1} subtitleOverride={c.subtitle} />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
-        {facet.kind === 'building' && (
+        {/* No building-record link on /zh: /apartmentdetails has no Chinese page yet. */}
+        {facet.kind === 'building' && lang !== 'zh' && (
           <p className="pt-4 text-sm">
             <Link href={`/apartmentdetails/${buildingSlug(facet.value)}`} className="font-semibold text-blue-700 hover:underline">
               {forLang({ en: `${facet.value}: building record and listing history`, vi: `${facet.value}: lịch sử tin đăng của tòa nhà`, ko: `${facet.value}: 건물 매물 이력`, ru: `${facet.value}: история объявлений в здании`, zh: `${facet.value}：楼盘房源记录` }, lang)} →

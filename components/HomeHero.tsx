@@ -18,6 +18,7 @@ export default function HomeHero() {
             vi: 'Bất động sản Đà Nẵng – Nhà cho thuê & mua bán',
             ko: '다낭 부동산 - 매물 정보 서비스',
             ru: 'Недвижимость Дананга - база объявлений',
+            zh: '岘港房产 · 多中介房源平台',
           }, lang)}
         </h1>
         <p className="text-blue-100 text-base sm:text-xl max-w-3xl mx-auto mb-8">
@@ -26,6 +27,7 @@ export default function HomeHero() {
             vi: 'Tin cho thuê và mua bán nhà tại Đà Nẵng và Hội An, tổng hợp từ môi giới địa phương, cập nhật mỗi ngày. Xem được bằng tiếng Việt, tiếng Anh, tiếng Hàn và tiếng Nga.',
             ko: '다낭과 호이안 전역의 임대 및 매매 매물을 가장 깔끔하게 정리한 목록입니다. 현지 중개인의 매물을 매일 업데이트하며 영어, 베트남어, 한국어, 러시아어로 볼 수 있습니다.',
             ru: 'Самый аккуратный список жилья в аренду и на продажу в Дананге и Хойане. Объявления от местных агентов, обновляются ежедневно, доступны на английском, вьетнамском, корейском и русском.',
+            zh: '岘港和会安的出租、出售房源，一页看清。汇总本地中介房源，每天更新，支持中文、英文、越南语、韩语和俄语浏览。',
           }, lang)}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -33,13 +35,13 @@ export default function HomeHero() {
             href={facetBase('rent', lang)}
             className="bg-white text-blue-700 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors"
           >
-            {forLang({ en: 'Browse Rentals', vi: 'Xem nhà cho thuê', ko: '임대 매물 보기', ru: 'Смотреть аренду' }, lang)}
+            {forLang({ en: 'Browse Rentals', vi: 'Xem nhà cho thuê', ko: '임대 매물 보기', ru: 'Смотреть аренду', zh: '看出租房源' }, lang)}
           </Link>
           <Link
             href={facetBase('sale', lang)}
             className="bg-blue-800 text-white border border-blue-400 px-6 py-3 rounded-lg font-semibold hover:bg-blue-900 transition-colors"
           >
-            {forLang({ en: 'Browse For Sale', vi: 'Xem nhà đang bán', ko: '매매 매물 보기', ru: 'Смотреть продажу' }, lang)}
+            {forLang({ en: 'Browse For Sale', vi: 'Xem nhà đang bán', ko: '매매 매물 보기', ru: 'Смотреть продажу', zh: '看出售房源' }, lang)}
           </Link>
         </div>
       </div>

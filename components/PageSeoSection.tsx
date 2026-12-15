@@ -26,6 +26,9 @@ const SEO_COPY = {
   ru: { verbRent: 'в аренду', verbSale: 'на продажу', byType: 'По типу', popular: 'Популярные запросы',
         rent: ['Дома с 3 спальнями в аренду', 'Дома с 2 спальнями в аренду', 'Меблированные квартиры в аренду', 'Виллы в аренду', 'Дома в аренду в Шонче', 'Аренда в Нгуханьшоне'],
         sale: ['Квартиры на продажу', 'Дома с 3 спальнями на продажу', 'Жильё, доступное иностранцам', 'Виллы на продажу', 'Недвижимость на продажу в Нгуханьшоне', 'Недвижимость на продажу в Шонче'] },
+  zh: { verbRent: '出租', verbSale: '出售', byType: '按类型', popular: '热门搜索',
+        rent: ['三室住宅出租', '两室住宅出租', '精装公寓出租', '别墅出租', '山茶区住宅出租', '五行山区出租房源'],
+        sale: ['公寓出售', '三室住宅出售', '外国人可购买的房源', '别墅出售', '五行山区房产出售', '山茶区房产出售'] },
 } as const;
 
 // Bottom-of-page SEO prose (moved down from the hero) + a district photo grid
@@ -92,7 +95,9 @@ export default function PageSeoSection({ mode, districtImages = {}, seoOverride 
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={img}
-                      alt={`${label} — ${mode === 'rent' ? 'rentals' : 'property for sale'} in Da Nang`}
+                      alt={lang === 'zh'
+                        ? `岘港${label}${mode === 'rent' ? '出租房源' : '出售房产'}`
+                        : `${label} — ${mode === 'rent' ? 'rentals' : 'property for sale'} in Da Nang`}
                       loading="lazy"
                       className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -109,12 +114,12 @@ export default function PageSeoSection({ mode, districtImages = {}, seoOverride 
             <div className="flex flex-wrap gap-2">
               {TYPES.map(ty => (
                 <Link key={ty} href={facetUrl(mode, lang, { kind: 'type', value: ty })} className={chip}>
-                  {localizeType(ty, lang)} {verb}
+                  {lang === 'zh' ? `${localizeType(ty, lang)}${verb}` : `${localizeType(ty, lang)} ${verb}`}
                 </Link>
               ))}
               {mode === 'sale' && (
                 <Link href={facetUrl('sale', lang, FOREIGN_FACET)} className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 text-sm font-medium px-3 py-1.5 hover:bg-emerald-100 hover:underline transition-colors">
-                  {lang === 'vi' ? 'Người nước ngoài được mua' : 'Foreign Buyer Eligible'}
+                  {lang === 'vi' ? 'Người nước ngoài được mua' : lang === 'zh' ? '外国人可购买' : 'Foreign Buyer Eligible'}
                 </Link>
               )}
             </div>

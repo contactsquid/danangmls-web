@@ -480,13 +480,13 @@ export const translations: Record<Lang, Translations> = {
     updated: 'Обновляется каждые 30 минут из актуальных объявлений.',
   },
   // Simplified Chinese, written for Chinese expats already living in Vietnam. Chinese has no
-  // plural inflection, so counts take the measure word 套 (`${n} 套房源`). Main prices are in
+  // plural inflection, so counts take the measure word 条 (`${n} 条房源`; 套 never fits land). Main prices are in
   // dong read in 万/亿; the reference price is in yuan (CNY_RATE in lib/price.ts).
   zh: {
     forRent: '出租',
     forSale: '出售',
     rentH1: '越南岘港租房 — 精装修住宅、公寓出租',
-    rentSubtitle: (n) => `岘港和会安共 ${n} 套出租房源：住宅、公寓、别墅应有尽有。房源每天由本地中介和物业更新。`,
+    rentSubtitle: (n) => `岘港和会安共 ${n} 条出租房源：住宅、公寓、别墅应有尽有。房源每天由本地中介和物业更新。`,
     rentH2: '越南岘港精装修住宅与公寓出租',
     rentH2mid: '岘港出租房源：拎包入住的住宅、公寓，配现代厨房，多种卧室数可选',
     rentH2b: '按区域查看岘港和会安的出租房源',
@@ -529,7 +529,7 @@ export const translations: Record<Lang, Translations> = {
       },
     ],
     saleH1: '越南岘港买房 | 住宅、公寓、别墅出售',
-    saleSubtitle: (n) => `岘港和会安共 ${n} 套出售房源：住宅、公寓、别墅和土地。房源每天由本地中介和物业更新。`,
+    saleSubtitle: (n) => `岘港和会安共 ${n} 条出售房源：住宅、公寓、别墅和土地。房源每天由本地中介和物业更新。`,
     saleH2: '越南岘港住宅、别墅及房产出售',
     saleH2b: '岘港和会安出售房源一览：住宅、公寓、别墅和土地',
     saleIntro: [
@@ -562,7 +562,7 @@ export const translations: Record<Lang, Translations> = {
     anyBeds: '卧室不限',
     anyPrice: '价格不限',
     clearAll: '全部清除',
-    listingCount: (n) => `${n} 套房源`,
+    listingCount: (n) => `${n} 条房源`,
     mapList: '列表', mapMap: '地图',
     mapApprox: (d) => `大致位置：${d}`,
     mapOnStreet: (s) => `位于 ${s} 街`,
@@ -570,10 +570,10 @@ export const translations: Record<Lang, Translations> = {
     mapAtBuilding: (b) => `位于 ${b}`,
     mapExact: '精确位置（来自中介提供的地图链接）',
     mapNearBuilding: (b) => `${b} 附近`,
-    mapFresh: (n, sale) => `显示近 ${sale ? 4 : 2} 周新上的 ${n} 套${sale ? '出售' : '出租'}房源`,
+    mapFresh: (n, sale) => `显示近 ${sale ? 4 : 2} 周新上的 ${n} 条${sale ? '出售' : '出租'}房源`,
     mapThisListing: '当前房源', mapSimilar: '相似房源',
     mapSeeAll: (d) => `在地图上查看${d}全部房源`,
-    mapUnmapped: (n) => `${n} 套房源没有区域信息，未在地图上显示`,
+    mapUnmapped: (n) => `${n} 条房源没有区域信息，未在地图上显示`,
     noListings: '没有符合条件的房源',
     clearFilters: '清除筛选',
     br: '室',

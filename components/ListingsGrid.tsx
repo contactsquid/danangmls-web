@@ -12,7 +12,7 @@ import { useLanguage } from './LanguageProvider';
 import { localizeType, localizeDistrict, priceLow } from '@/lib/price';
 import { SITE_CITY, cityJumpUrl, jumpCities } from '@/lib/cityJump';
 
-const CITY_LABEL: Record<string, string> = { en: 'City', vi: 'Thành phố', ko: '도시', ru: 'Город' };
+const CITY_LABEL: Record<string, string> = { en: 'City', vi: 'Thành phố', ko: '도시', ru: 'Город', zh: '城市' };
 
 // Leaflet only downloads when a visitor switches to Map.
 const ListingsMap = dynamic(() => import('./ListingsMap'), {
@@ -317,7 +317,7 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
                 className="rounded text-emerald-600 focus:ring-emerald-500"
               />
               <span className="text-slate-700">
-                {lang === 'vi' ? 'Người nước ngoài mua được' : 'Foreign Buyer Eligible'}
+                {lang === 'vi' ? 'Người nước ngoài mua được' : lang === 'zh' ? '外国人可购买' : 'Foreign Buyer Eligible'}
               </span>
             </label>
           )}
@@ -365,7 +365,7 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
                 onClick={() => setDisplayCount(c => c + PAGE_SIZE)}
                 className="px-8 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors shadow-sm"
               >
-                {lang === 'vi' ? 'Xem thêm' : 'View more'} (+{nextBatch})
+                {lang === 'vi' ? 'Xem thêm' : lang === 'zh' ? '查看更多' : 'View more'} (+{nextBatch})
               </button>
               <p className="text-xs text-slate-400">
                 {lang === 'vi'

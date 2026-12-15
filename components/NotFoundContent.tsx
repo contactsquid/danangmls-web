@@ -25,6 +25,15 @@ const COPY = {
     heading: (mode: 'rent' | 'sale') =>
       mode === 'sale' ? 'Bất động sản đang bán' : 'Nhà đang cho thuê',
   },
+  zh: {
+    h1: '404：页面不存在',
+    body: (mode: 'rent' | 'sale') =>
+      mode === 'sale'
+        ? '这条房源已经下架了。岘港的房产市场变化很快，可以用下方的搜索找找其他房子。'
+        : '这条房源已经下架了。岘港的好房子租得很快，可以用下方的搜索找找其他房子。',
+    heading: (mode: 'rent' | 'sale') =>
+      mode === 'sale' ? '在售房源' : '在租房源',
+  },
 };
 
 interface Props {
@@ -42,7 +51,8 @@ export default function NotFoundContent({ rentals, forSale }: Props) {
   // the wrong grid and can navigate via the header — not a hard error.
   const isForSale = /(^|-)for-sale(-|$)/i.test(slug);
   const mode: 'rent' | 'sale' = isForSale ? 'sale' : 'rent';
-  const t        = isVi ? COPY.vi : COPY.en;
+  const isZh     = pathname === '/zh' || pathname.startsWith('/zh/');
+  const t        = isVi ? COPY.vi : isZh ? COPY.zh : COPY.en;
 
   const listings  = mode === 'sale' ? forSale : rentals;
   const types     = [...(mode === 'sale' ? SALE_TYPES : RENT_TYPES)];

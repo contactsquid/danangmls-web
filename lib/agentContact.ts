@@ -10,7 +10,7 @@
 // Rentals only, and only below the floor: at or above it the lead is one Blake
 // wants, and nothing changes.
 
-import { KO_DISTRICTS, RU_DISTRICTS } from './price';
+import { KO_DISTRICTS, RU_DISTRICTS, ZH_DISTRICTS } from './price';
 import { ruPlural, type Lang } from './translations';
 
 const VND_RATE = 26300;                       // matches lib/price.ts
@@ -165,6 +165,15 @@ export function enquiryFor(listing: EnquiryListing, lang: Lang): string {
                : where            ? `${where} 매물`
                :                    '이 매물';
     return `안녕하세요. DanangMLS에서 ${what}을 보았습니다:\n${url}\n아직 임대 가능한가요?`;
+  }
+
+  if (lang === 'zh') {
+    const where = ZH_DISTRICTS[dist] || dist;
+    const what = hasBeds && where ? `${where}的${beds}室房源`
+               : hasBeds          ? `${beds}室房源`
+               : where            ? `${where}的房源`
+               :                    '这条房源';
+    return `您好！我在 DanangMLS 上看到${what}：\n${url}\n请问现在还有吗？`;
   }
 
   if (lang === 'ru') {

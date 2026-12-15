@@ -6,7 +6,7 @@ import DistrictBoundaryMap from './DistrictBoundaryMap';
 // district's real boundary drawn as a bold outline, zoomed to the district.
 export default function DistrictMap({ district, lang }: { district: string; lang: Lang }) {
   const label = localizeDistrict(district, lang);
-  const heading = lang === 'vi' ? `Bản đồ khu vực ${label}` : `Map of ${label}, Da Nang`;
+  const heading = lang === 'vi' ? `Bản đồ khu vực ${label}` : lang === 'zh' ? `岘港${label}区域地图` : `Map of ${label}, Da Nang`;
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">

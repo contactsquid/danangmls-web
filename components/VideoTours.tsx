@@ -82,7 +82,7 @@ export default function VideoTours({ videos }: { videos: VideoTour[] }) {
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div className="flex items-baseline justify-between mb-6">
         <h2 className="text-2xl font-bold text-slate-900">
-          {forLang({ en: 'Video Tours', vi: 'Video tham quan', ko: '비디오 투어', ru: 'Видеотуры' }, lang)}
+          {forLang({ en: 'Video Tours', vi: 'Video tham quan', ko: '비디오 투어', ru: 'Видеотуры', zh: '视频看房' }, lang)}
         </h2>
         <a
           href={CHANNEL_URL}
@@ -90,7 +90,7 @@ export default function VideoTours({ videos }: { videos: VideoTour[] }) {
           rel="noopener noreferrer"
           className="text-sm font-medium text-blue-600 hover:text-blue-800"
         >
-          {forLang({ en: 'More on YouTube →', vi: 'Xem thêm trên YouTube →', ko: 'YouTube에서 더 보기 →', ru: 'Больше на YouTube →' }, lang)}
+          {forLang({ en: 'More on YouTube →', vi: 'Xem thêm trên YouTube →', ko: 'YouTube에서 더 보기 →', ru: 'Больше на YouTube →', zh: '在 YouTube 上看更多 →' }, lang)}
         </a>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
@@ -98,7 +98,7 @@ export default function VideoTours({ videos }: { videos: VideoTour[] }) {
           <Tour
             key={v.videoId}
             video={v}
-            playLabel={forLang({ en: 'Play video', vi: 'Phát video', ko: '동영상 재생', ru: 'Смотреть видео' }, lang)}
+            playLabel={forLang({ en: 'Play video', vi: 'Phát video', ko: '동영상 재생', ru: 'Смотреть видео', zh: '播放视频' }, lang)}
           />
         ))}
       </div>

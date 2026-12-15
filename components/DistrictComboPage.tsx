@@ -93,7 +93,7 @@ export default async function DistrictComboPage({ mode, districtSlug, subSlug, l
           initialType={combo.sub.kind === 'type' ? combo.sub.value : undefined}
           initialBeds={combo.sub.kind === 'bedrooms' ? combo.sub.value : undefined}
         />
-        <nav aria-label={`More in ${dName}`} className="mt-8 flex flex-wrap gap-2 text-sm">
+        <nav aria-label={lang === 'zh' ? `${dName}更多房源` : `More in ${dName}`} className="mt-8 flex flex-wrap gap-2 text-sm">
           <Link href={facetUrl(mode, lang, districtFacet)} className={link}>{allIn(mode === 'rent' ? 'rentals' : 'homes for sale', dName)}</Link>
           {siblings.map(s => (
             <Link key={`${s.sub.kind}${s.sub.value}`} href={comboPath(mode, s, lang)} className={link}>

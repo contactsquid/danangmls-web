@@ -15,8 +15,7 @@ import { popularBuildings } from '@/lib/buildings';
 import { listingsItemListLd } from '@/lib/schema';
 import type { Metadata } from 'next';
 import { withMapPreview } from '@/lib/mapPreview';
-import { OG_DEFAULT_IMAGES } from '@/lib/ogImage';
-import { zhAlternates } from '@/lib/zhAlternates';
+import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
 
 // Grid pages render ALL listings in one page (too large to ISR-prerender:
 // FALLBACK_BODY_TOO_LARGE). Keep them dynamic. force-dynamic also forces the
@@ -28,10 +27,7 @@ const metadata: Metadata = {
   description: '越南岘港和会安的住宅、公寓、别墅和土地出售房源，每天更新，价格以越南盾显示并附人民币参考价。',
   // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
   alternates: zhAlternates('/zh/for-sale', '/for-sale'),
-  openGraph: {
-    images: OG_DEFAULT_IMAGES,
-    locale: 'zh_CN',
-  },
+  openGraph: { ...ZH_OPEN_GRAPH },
 };
 
 // A shared ?view=map link previews as a picture of the map (lib/mapPreview.ts).

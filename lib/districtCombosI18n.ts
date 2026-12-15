@@ -126,7 +126,7 @@ export function comboSeoBodyL(lang: L, mode: Mode, c: Combo, matches: Listing[])
       a: { vi: `Giá chào từ ${usd(st.min)} đến ${usd(st.p90)}${per} (đa số tin), phổ biến khoảng ${usd(st.median)}${per}. Giá quy đổi USD theo tỷ giá khoảng 26.300 VND/USD.`,
            ko: `호가는 ${usd(st.min)}에서 ${usd(st.p90)}${per}(대부분의 매물)이며 일반적으로 ${usd(st.median)}${per} 안팎입니다. USD는 ${FX}/달러 기준입니다.`,
            ru: `Цены от ${usd(st.min)} до ${usd(st.p90)}${per} (большинство объявлений), типично около ${usd(st.median)}${per}. Пересчёт в USD по курсу около 26 300 VND за доллар.`,
-           zh: `大部分房源报价在${zhP(st.min, rent)}到${zhP(st.p90, rent)}之间，常见价位约${zhP(st.median, rent)}。人民币价格按当前汇率换算，仅供参考。` }[lang] }] : []),
+           zh: `大部分房源报价在${zhP(st.min, rent)}到${zhP(st.p90, rent)}之间，常见价位约${zhP(st.median, rent)}。人民币价格按参考汇率换算，仅供参考。` }[lang] }] : []),
     { q: { vi: rent ? `Người nước ngoài có thể thuê ${n} tại ${d} không?` : `Người nước ngoài có thể mua ${n} tại ${d} không?`,
            ko: rent ? `외국인도 ${d}에서 ${n}을(를) 임대할 수 있나요?` : `외국인도 ${d}에서 ${n}을(를) 살 수 있나요?`,
            ru: rent ? `Могут ли иностранцы арендовать: ${n}, ${d}?` : `Могут ли иностранцы купить: ${n}, ${d}?`,

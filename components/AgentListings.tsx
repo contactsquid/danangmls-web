@@ -19,8 +19,8 @@ export default function AgentListings({
   lang?: Lang;
 }) {
   const t = forLang(AGENT_COPY, lang);
-  const rentHref = lang === 'vi' ? '/vi/thue' : '/for-rent';
-  const saleHref = lang === 'vi' ? '/vi/mua-ban' : '/for-sale';
+  const rentHref = lang === 'vi' ? '/vi/thue' : lang === 'zh' ? '/zh/for-rent' : '/for-rent';
+  const saleHref = lang === 'vi' ? '/vi/mua-ban' : lang === 'zh' ? '/zh/for-sale' : '/for-sale';
 
   if (listings.length === 0) {
     return (

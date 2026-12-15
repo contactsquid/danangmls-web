@@ -164,6 +164,42 @@ const RU: Guide = {
   tip: 'Договор на 6–12 месяцев даёт лучшую цену за месяц. А поскольку большинство квартир сдаётся с мебелью и готово к заселению, обустроиться часто удаётся за несколько дней.',
 };
 
+const ZH: Guide = {
+  heading: '岘港租房指南',
+  intro: '刚到岘港？这里讲清楚岘港租房市场怎么运作：住哪个区、要花多少钱，以及从看房到入住的整个流程。',
+  hoodsTitle: '住在哪里',
+  hoods: [
+    { icon: '🏙️', name: '海洲', best: '步行友好的市中心，咖啡馆、餐馆、写字楼集中', price: '中等', district: 'Hai Chau' },
+    { icon: '🏖️', name: '山茶', best: 'My Khe 和 An Thuong 一带的海滨生活', price: '中高', district: 'Son Tra' },
+    { icon: '⛰️', name: '五行山', best: '五行山旁的现代海滨公寓', price: '中高', district: 'Ngu Hanh Son' },
+    { icon: '🏡', name: '清溪', best: '本地生活气息浓，适合家庭，性价比高', price: '经济至中等', district: 'Thanh Khe' },
+    { icon: '🌿', name: '锦丽 / Hoa Xuan', best: '新建的郊区住宅，空间宽敞', price: '实惠', district: 'Cam Le' },
+    { icon: '🏮', name: '会安', best: '带花园的住宅和古城风情，往南 30 分钟', price: '不等', district: 'Hoi An' },
+  ],
+  priceTitle: '常见月租',
+  priceHead: ['房屋类型', '月租（越南盾）'],
+  priceRows: [
+    ['精装开间', '650万–1200万（约¥1,700–¥3,000）'],
+    ['一室公寓', '900万–1600万（约¥2,300–¥4,000）'],
+    ['两到三室住宅', '1300万–3200万（约¥3,350–¥8,000）'],
+    ['海滨公寓', '1800万–3900万（约¥4,700–¥1万）'],
+    ['泳池别墅', '3900万–1.05亿以上（约¥1万–¥2.7万以上）'],
+  ],
+  priceNote: '价格会随区域、楼盘和季节变化。人民币金额按参考汇率换算，仅供参考。电费和水费通常在基本租金之外另付。',
+  stepsTitle: '租房流程',
+  steps: [
+    { t: '浏览筛选', d: '按区域、价格和卧室数筛选，把喜欢的房子先存下来。' },
+    { t: '实地看房', d: '我们帮你约看房，一天通常能看三四套。' },
+    { t: '谈好条件', d: '确定租金、押金（1–2 个月）、租期和包含哪些费用。' },
+    { t: '签约入住', d: '签租约，付押金和首月租金，房东会为你办理暂住登记。' },
+  ],
+  includedTitle: '通常包含',
+  included: ['家具：床、沙发、衣柜', '现代厨房、冰箱和洗衣机', '空调和热水', '高速 Wi-Fi（有时另外收费）'],
+  checkTitle: '签约前要确认的事',
+  checks: ['押金金额和退还条件', '电费、水费、物业费由谁付', '最短租期和提前通知期', '摩托车停车位'],
+  tip: '签 6 到 12 个月的长租，月租最划算；而且大部分房子都是精装修、可直接入住，往往几天之内就能安顿下来。',
+};
+
 const CheckIcon = ({ className }: { className: string }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
     <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -172,7 +208,7 @@ const CheckIcon = ({ className }: { className: string }) => (
 
 export default function RentalGuide() {
   const { lang } = useLanguage();
-  const g = forLang({ en: EN, vi: VI, ko: KO, ru: RU }, lang);
+  const g = forLang({ en: EN, vi: VI, ko: KO, ru: RU, zh: ZH }, lang);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
@@ -214,7 +250,12 @@ export default function RentalGuide() {
                   {g.priceRows.map((r, i) => (
                     <tr key={r[0]} className={i % 2 ? 'bg-slate-50/50' : ''}>
                       <td className="px-4 py-2.5 text-slate-700 border-t border-slate-100">{r[0]}</td>
-                      <td className="px-4 py-2.5 text-right font-semibold text-slate-900 border-t border-slate-100 whitespace-nowrap">{r[1]}</td>
+                      <td className="px-4 py-2.5 text-right font-semibold text-slate-900 border-t border-slate-100 whitespace-nowrap">
+                        {/* zh: the yuan reference goes on its own line, or the cell overflows a phone screen. */}
+                        {lang === 'zh' && r[1].includes('（')
+                          ? <>{r[1].slice(0, r[1].indexOf('（'))}<span className="block text-xs font-normal text-slate-500">{r[1].slice(r[1].indexOf('（'))}</span></>
+                          : r[1]}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

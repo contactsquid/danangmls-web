@@ -31,6 +31,13 @@ export const ZH_TYPES: Record<string, string> = {
   'Villa':      '别墅',
   'Land':       '土地',
   'Commercial': '商铺',
+  // Retired / free-text types still on older rows.
+  'Building':   '整栋楼',
+  'Townhouse':  '联排住宅',
+  'Shophouse':  '商住楼',
+  'Hotel':      '酒店',
+  'Office':     '写字楼',
+  'Retail':     '商铺',
 };
 
 export const RU_TYPES: Record<string, string> = {
@@ -74,6 +81,8 @@ export const ZH_DISTRICTS: Record<string, string> = {
   'Cam Le':       '锦丽',
   'Hoi An':       '会安',
   'Hoa Vang':     '和荣',
+  // Sheet placeholder for a listing with no district.
+  'Not Provided': '区域未提供',
 };
 
 export const RU_DISTRICTS: Record<string, string> = {
@@ -129,6 +138,7 @@ export function localizedAltPrefix(
     const place = district ? `${localizeDistrict(district, 'vi')}, Đà Nẵng` : 'Đà Nẵng';
     return `${verb} ${t}${beds} tại ${place}`;
   }
+  if (lang === 'zh') return zhAltPrefix(hasBeds ? bedCount : 0, type, district, forSale);
   return [
     hasBeds && `${bedCount}-bedroom`,
     type,
@@ -146,6 +156,19 @@ const VI_SALE_HOUSE_LEADS = ['Bán nhà Đà Nẵng', 'Nhà bán Đà Nẵng', '
 const VI_RENT_HOUSE_LEADS = ['Cho thuê nhà Đà Nẵng', 'Nhà cho thuê Đà Nẵng', 'Thuê nhà Đà Nẵng'];
 const EN_SALE_HOUSE_LEADS = ['House for Sale in Da Nang', 'Da Nang House for Sale', 'Property for Sale in Da Nang'];
 const EN_RENT_HOUSE_LEADS = ['House for Rent in Da Nang', 'Da Nang House for Rent', 'Home for Rent in Da Nang'];
+
+const ZH_SALE_HOUSE_LEADS = ['岘港买房', '岘港房屋出售', '岘港住宅出售'];
+const ZH_RENT_HOUSE_LEADS = ['岘港租房', '岘港房屋出租', '岘港住宅出租'];
+
+/** zh alt prefix: "岘港山茶3室住宅出租". Chinese reads place → size → type → verb, no spaces. */
+const zhDistrictOrEmpty = (d: string | null | undefined) =>
+  d && !/^(not provided|n\/a|unknown|none)$/i.test(d.trim()) ? localizeDistrict(d, 'zh') : '';
+
+export function zhAltPrefix(beds: number, type: string | null | undefined, district: string | null | undefined, forSale?: boolean): string {
+  const place = `岘港${zhDistrictOrEmpty(district)}`;
+  const t = type ? localizeType(type, 'zh') : '房产';
+  return `${place}${beds > 0 ? `${beds}室` : ''}${t}${forSale ? '出售' : '出租'}`;
+}
 
 function slugRotate(slug: string, n: number): number {
   let h = 0;
@@ -190,6 +213,24 @@ export function firstImageAltPrefix(
     const beds   = hasBeds ? ` ${bedCount} phòng ngủ` : '';
     const place  = district ? ` tại ${localizeDistrict(district, 'vi')}` : ''; // no ", Đà Nẵng" — lead has it
     return `${lead} – ${typeVi}${beds}${place}`;
+  }
+
+  if (lang === 'zh') {
+    let lead: string;
+    if (forSale) {
+      if (isHouse)                lead = ZH_SALE_HOUSE_LEADS[slugRotate(slug, ZH_SALE_HOUSE_LEADS.length)];
+      else if (t === 'apartment') lead = '岘港公寓出售';
+      else if (t === 'land')      lead = '岘港土地出售';
+      else                        lead = '岘港房产出售';
+    } else {
+      if (isHouse)                lead = ZH_RENT_HOUSE_LEADS[slugRotate(slug, ZH_RENT_HOUSE_LEADS.length)];
+      else if (t === 'apartment') lead = '岘港公寓出租';
+      else if (t === 'land')      lead = '岘港土地出租';
+      else                        lead = '岘港房屋出租';
+    }
+    const typeZh = isVilla ? '别墅' : (type ? localizeType(type, 'zh') : '房产');
+    const place  = zhDistrictOrEmpty(district);
+    return `${lead} – ${place}${hasBeds ? `${bedCount}室` : ''}${typeZh}`;
   }
 
   // English
@@ -292,6 +333,7 @@ function krwFormat(krw: number): string {
 
 // Chinese reads yuan in 万 (10k): ¥80.4万 / ¥3,350. No space before the unit.
 export function cnyFormat(cny: number): string {
+  if (cny >= 100_000_000) return `¥${Math.round(cny / 10_000_000) / 10}亿`;
   if (cny >= 10_000) return `¥${Math.round(cny / 1000) / 10}万`;
   return `¥${(Math.round(cny / 10) * 10).toLocaleString('en-US')}`;
 }
@@ -325,12 +367,16 @@ export function convertPrice(price: string, lang: string): string {
 
   const range = price.match(/^\$([0-9,]+)\s*-\s*\$([0-9,]+)(.*)/);
   if (range) {
-    return `${cfg.fmt(parseDollars(range[1]) * cfg.rate)} - ${cfg.fmt(parseDollars(range[2]) * cfg.rate)}${cfg.sfx(range[3])}`;
+    // zh ranges join with an en dash and no spaces (¥3,350–¥6,700/月).
+    const sep = lang === 'zh' ? '–' : ' - ';
+    return `${cfg.fmt(parseDollars(range[1]) * cfg.rate)}${sep}${cfg.fmt(parseDollars(range[2]) * cfg.rate)}${cfg.sfx(range[3])}`;
   }
   const single = price.match(/^\$([0-9,]+)(.*)/);
   if (single) {
     return `${cfg.fmt(parseDollars(single[1]) * cfg.rate)}${cfg.sfx(single[2])}`;
   }
+  // Free-text price with no amount at all ("(Price not specified or is negotiable)").
+  if (lang === 'zh' && !/\d/.test(price)) return '价格面议';
   return price;
 }
 

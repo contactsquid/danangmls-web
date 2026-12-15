@@ -36,7 +36,7 @@ export default function AgentProfileView({ profile, listings, lang }: Props) {
 
   return (
     <main className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500 mb-6">
+      <nav aria-label={lang === 'zh' ? '面包屑导航' : 'Breadcrumb'} className="text-sm text-slate-500 mb-6">
         <Link href={homeHref} className="hover:underline">{t.breadcrumbHome}</Link>
         <span className="mx-2">/</span>
         <Link href={paths.directory} className="hover:underline">{t.breadcrumbAgents}</Link>
@@ -49,6 +49,7 @@ export default function AgentProfileView({ profile, listings, lang }: Props) {
           src={profile.photo_url}
           name={profile.display_name}
           className="w-24 h-24 sm:w-28 sm:h-28 shrink-0"
+          lang={lang}
         />
 
         <div className="min-w-0 flex-1">
@@ -68,7 +69,7 @@ export default function AgentProfileView({ profile, listings, lang }: Props) {
           </div>
 
           <p className="text-slate-600 mt-1">
-            {t.roleLabel}{independent ? ` · ${t.independent}` : <> · {profile.workplace}</>}
+            {t.roleLabel}{independent ? ` · ${t.independent}` : <> · <span data-listing-text>{profile.workplace}</span></>}
           </p>
 
           <p className="text-sm text-slate-500 mt-2">
@@ -77,7 +78,7 @@ export default function AgentProfileView({ profile, listings, lang }: Props) {
           </p>
 
           {profile.bio.trim() && (
-            <p className="text-slate-600 leading-relaxed mt-4 whitespace-pre-line">{profile.bio.trim()}</p>
+            <p data-listing-text className="text-slate-600 leading-relaxed mt-4 whitespace-pre-line">{profile.bio.trim()}</p>
           )}
 
           {/* The DanangMLS enquiry route is always offered. The agent's own

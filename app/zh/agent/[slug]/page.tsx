@@ -20,7 +20,7 @@ function metaDescription(profile: AgentProfile, listingCount: number): string {
   const where = profile.workplace && profile.workplace.toLowerCase() !== 'independent'
     ? `${profile.workplace}的`
     : '';
-  const inventory = listingCount > 0 ? `目前有${listingCount}条在架房源。` : '';
+  const inventory = listingCount > 0 ? `目前有${listingCount}条在线房源。` : '';
   return `${profile.display_name}：越南岘港${where}房产中介。${inventory}在DanangMLS查看这位中介的出租和出售房源。`;
 }
 

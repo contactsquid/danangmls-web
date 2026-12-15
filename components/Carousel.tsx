@@ -2,6 +2,21 @@
 
 import useEmblaCarousel from 'embla-carousel-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useLanguage } from './LanguageProvider';
+
+// Photo alt suffix + control labels. Only zh has its own; every other locale keeps English.
+const CAROUSEL_ZH = {
+  photo: (n: number) => `第${n}张图`,
+  prev: '上一张',
+  next: '下一张',
+  goTo: (n: number) => `查看第${n}张图`,
+};
+const CAROUSEL_EN = {
+  photo: (n: number) => `photo ${n}`,
+  prev: 'Previous image',
+  next: 'Next image',
+  goTo: (n: number) => `Go to image ${n}`,
+};
 
 interface Props {
   images: string[];
@@ -30,6 +45,7 @@ function proxyImg(url: string): string {
 
 export default function Carousel({ images, title, altPrefix, firstAltPrefix, compact = false, eagerFirst = true }: Props) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const ui = useLanguage().lang === 'zh' ? CAROUSEL_ZH : CAROUSEL_EN;
   const [current, setCurrent] = useState(0);
 
   const onSelect = useCallback(() => {
@@ -74,7 +90,7 @@ export default function Carousel({ images, title, altPrefix, firstAltPrefix, com
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={proxyImg(img)}
-                alt={`${(i === 0 && firstAltPrefix ? firstAltPrefix : (altPrefix || title))} — photo ${i + 1}`}
+                alt={`${(i === 0 && firstAltPrefix ? firstAltPrefix : (altPrefix || title))} — ${ui.photo(i + 1)}`}
                 className="w-full h-full object-cover"
                 loading={i === 0 && eagerFirst ? 'eager' : 'lazy'}
                 onError={(e) => {
@@ -91,7 +107,7 @@ export default function Carousel({ images, title, altPrefix, firstAltPrefix, com
         <>
           <button
             onClick={prev}
-            aria-label="Previous image"
+            aria-label={ui.prev}
             className={`absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full flex items-center justify-center transition-opacity opacity-0 group-hover/carousel:opacity-100 ${compact ? 'w-6 h-6' : 'w-9 h-9'}`}
           >
             <svg className={compact ? 'w-3 h-3' : 'w-4 h-4'} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +116,7 @@ export default function Carousel({ images, title, altPrefix, firstAltPrefix, com
           </button>
           <button
             onClick={next}
-            aria-label="Next image"
+            aria-label={ui.next}
             className={`absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white rounded-full flex items-center justify-center transition-opacity opacity-0 group-hover/carousel:opacity-100 ${compact ? 'w-6 h-6' : 'w-9 h-9'}`}
           >
             <svg className={compact ? 'w-3 h-3' : 'w-4 h-4'} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -114,7 +130,7 @@ export default function Carousel({ images, title, altPrefix, firstAltPrefix, com
               <button
                 key={i}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); emblaApi?.scrollTo(i); }}
-                aria-label={`Go to image ${i + 1}`}
+                aria-label={ui.goTo(i + 1)}
                 className={`rounded-full transition-all ${compact ? 'w-1 h-1' : 'w-2 h-2'} ${i === current ? 'bg-white' : 'bg-white/50'}`}
               />
             ))}

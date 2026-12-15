@@ -52,11 +52,11 @@ export default function AgentsDirectoryView({ profiles, counts, lang }: Props) {
                   href={paths.profile(agent.slug)}
                   className="flex gap-4 items-center bg-white rounded-xl border border-slate-200 p-4 hover:border-blue-300 hover:shadow-sm transition-all h-full"
                 >
-                  <AgentAvatar src={agent.photo_url} name={agent.display_name} className="w-14 h-14 shrink-0" />
+                  <AgentAvatar src={agent.photo_url} name={agent.display_name} className="w-14 h-14 shrink-0" lang={lang} />
                   <div className="min-w-0">
                     <p className="font-semibold text-slate-900 truncate">{agent.display_name}</p>
                     <p className="text-sm text-slate-500 truncate">
-                      {independent ? `${t.roleLabel} · ${t.independent}` : agent.workplace}
+                      {independent ? `${t.roleLabel} · ${t.independent}` : <span data-listing-text>{agent.workplace}</span>}
                     </p>
                     <p className="text-xs text-slate-400 mt-0.5">{t.listingCount(count)}</p>
                   </div>

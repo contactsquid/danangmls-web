@@ -20,7 +20,8 @@ function koAmount(n: number): string {
 
 /** Chinese reading of a dong amount in 万 (10k) and 亿 (100M), no space or comma: 1300万 / 52亿 / 5.26亿. */
 function zhAmount(vnd: number, rent: boolean): string {
-  if (rent) return `${Math.round(vnd / 500000) * 50}万`;
+  // Rents of 1亿 and up read in 亿 like sale prices (1.1亿, not 11000万).
+  if (rent && vnd < 1e8) return `${Math.round(vnd / 500000) * 50}万`;
   if (vnd >= 1e9) return `${Math.round(vnd / 1e8)}亿`;
   if (vnd >= 1e8) return `${Math.round(vnd / 1e6) / 100}亿`;
   return `${Math.round(vnd / 1e4)}万`;

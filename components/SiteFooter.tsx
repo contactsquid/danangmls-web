@@ -11,6 +11,7 @@ const FOOTER_LABELS = {
   vi: ['About', 'Agents', 'FAQ', 'Contact', 'Privacy Policy', 'Terms'],
   ko: ['회사 소개', '중개인', '자주 묻는 질문', '문의하기', '개인정보 처리방침', '이용약관'],
   ru: ['О нас', 'Агенты', 'Вопросы и ответы', 'Контакты', 'Политика конфиденциальности', 'Условия'],
+  zh: ['关于我们', '中介', '常见问题', '联系我们', '隐私政策', '使用条款'],
 } as const;
 
 export default function SiteFooter() {

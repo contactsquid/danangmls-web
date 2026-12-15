@@ -9,6 +9,7 @@ const UI = {
   vi: { none: 'Không tìm thấy thành phố', clear: 'Xóa thành phố' },
   ko: { none: '일치하는 도시가 없습니다', clear: '도시 지우기' },
   ru: { none: 'Город не найден', clear: 'Очистить город' },
+  zh: { none: '没有匹配的城市', clear: '清除城市' },
 } as const;
 
 // City autocomplete (Blake, 2026-10-01): a plain dropdown stops working once there are

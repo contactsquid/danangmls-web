@@ -54,7 +54,16 @@ export function bedroomsDisplay(type: string, bedrooms: string): { studio: true 
 /** The bedrooms chip text ("Studio", "3 BR", "0 BR") or null for no chip. */
 export function bedroomsLabel(type: string, bedrooms: string, t: { br: string; studio: string }): string | null {
   const d = bedroomsDisplay(type, bedrooms);
-  return !d ? null : 'studio' in d ? t.studio : `${d.count} ${t.br}`;
+  if (!d) return null;
+  if ('studio' in d) return t.studio;
+  // Chinese unit (室): no space, and only a number can carry it — free text the
+  // sheet sometimes holds ("13 rooms", "ground-floor bedroom") keeps its leading
+  // number ("13室") or drops the chip rather than rendering "ground-floor bedroom 室".
+  if (/^[\u3400-\u9fff]/.test(t.br)) {
+    const n = /^\d+/.exec(d.count)?.[0];
+    return n && Number(n) > 0 ? `${n}${t.br}` : null;   // no "0室" chip on commercial rows
+  }
+  return `${d.count} ${t.br}`;
 }
 
 /** Vietnamese title fragment: " studio" / " 3 phòng ngủ" / "" (never "0 phòng ngủ"). */

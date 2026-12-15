@@ -43,6 +43,7 @@ export default function AgentProfileContact({
           vi: 'Thông tin liên hệ',
           ko: '연락처 정보',
           ru: 'Контактная информация',
+          zh: '联系方式',
         }, lang)}
       </h2>
 
@@ -75,7 +76,7 @@ export default function AgentProfileContact({
           href={smsLink(phone)}
           className={`${btn} bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 focus-visible:outline-slate-400`}
         >
-          {forLang({ en: 'Message', vi: 'Nhắn tin', ko: '문자', ru: 'Написать' }, lang)}
+          {forLang({ en: 'Message', vi: 'Nhắn tin', ko: '문자', ru: 'Написать', zh: '发消息' }, lang)}
         </a>
       </div>
     </div>

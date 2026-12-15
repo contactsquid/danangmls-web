@@ -4,17 +4,19 @@ export default function AgentAvatar({
   src,
   name,
   className = 'w-12 h-12',
+  lang,
 }: {
   src: string | null;
   name: string;
   className?: string;
+  lang?: string;   // only zh has its own alt; everything else keeps the English one
 }) {
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- matches the plain <img> used across this codebase
       <img
         src={src}
-        alt={`${name} — real estate agent in Da Nang, Vietnam`}
+        alt={lang === 'zh' ? `${name} — 越南岘港房产中介` : `${name} — real estate agent in Da Nang, Vietnam`}
         loading="lazy"
         className={`${className} rounded-full object-cover bg-slate-100 border border-slate-200`}
       />

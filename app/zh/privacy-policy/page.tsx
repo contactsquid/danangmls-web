@@ -26,13 +26,13 @@ export default function ZhPrivacyPolicyPage() {
         <p className="text-sm text-slate-500 mb-8">本中文版本仅供参考，如有歧义，以英文版本为准。</p>
 
         <p className={P}>
-          DanangMLS（以下简称&ldquo;我们&rdquo;）运营danangmls.com网站，由Da Nang Homes团队负责运营。本政策说明我们处理哪些个人数据、
+          DanangMLS（以下简称&ldquo;我们&rdquo;）运营 danangmls.com 网站，由 Da Nang Homes 团队负责运营。本政策说明我们处理哪些个人数据、
           处理的原因、数据的存储位置，以及您可以做出的选择。
         </p>
 
         <h2 className={H2}>浏览网站</h2>
         <p className={P}>
-          浏览房源无需注册账户。我们使用不依赖Cookie的汇总统计工具（例如浏览过的页面、大致地区、设备类型和来源网站），
+          浏览房源无需注册账户。我们使用不在您的设备上存储任何标识信息的汇总统计工具（例如浏览过的页面、大致地区、设备类型和来源网站），
           以了解网站的使用情况并加以改进。这些统计数据无法识别您的个人身份。
         </p>
 
@@ -66,10 +66,10 @@ export default function ZhPrivacyPolicyPage() {
           如果您通过电话、即时通讯应用或邮件联系我们，我们会收到您选择提供的信息，并且只用于回复您。
         </p>
 
-        <h2 className={H2}>Cookie与浏览器存储</h2>
+        <h2 className={H2}>登录信息与浏览器存储</h2>
         <p className={P}>
-          中介账户使用Cookie保持您的登录状态。网站还会把您的搜索筛选条件保存在浏览器中，方便您回到页面时条件仍然保留。
-          我们不使用广告Cookie。您可以随时在浏览器中清除Cookie和网站数据，清除后仍可正常浏览网站。
+          中介账户会在您的浏览器中保存登录凭证，以保持您的登录状态。网站还会把您的搜索筛选条件保存在浏览器中，方便您回到页面时条件仍然保留。
+          我们不使用任何用于广告的追踪技术。您可以随时在浏览器中清除网站数据，清除后仍可正常浏览网站。
         </p>
 
         <h2 className={H2}>服务提供商与数据存储位置</h2>

@@ -19,15 +19,15 @@ export default function FeaturedListings({ listings, mode }: Props) {
   if (featured.length === 0) return null;
 
   const heading = mode === 'rent'
-    ? forLang({ en: 'Latest Rentals', vi: 'Nhà cho thuê mới nhất', ko: '최신 임대 매물', ru: 'Новое в аренде' }, lang)
-    : forLang({ en: 'Latest For Sale', vi: 'Nhà bán mới nhất', ko: '최신 매매 매물', ru: 'Новое на продажу' }, lang);
+    ? forLang({ en: 'Latest Rentals', vi: 'Nhà cho thuê mới nhất', ko: '최신 임대 매물', ru: 'Новое в аренде', zh: '最新出租房源' }, lang)
+    : forLang({ en: 'Latest For Sale', vi: 'Nhà bán mới nhất', ko: '최신 매매 매물', ru: 'Новое на продажу', zh: '最新出售房源' }, lang);
 
   // every locale has its own grid path; facetBase owns that mapping
   const moreHref = facetBase(mode, lang);
 
   const moreLabel = mode === 'rent'
-    ? forLang({ en: 'See all rentals →', vi: 'Xem tất cả nhà cho thuê →', ko: '임대 매물 전체 보기 →', ru: 'Вся аренда →' }, lang)
-    : forLang({ en: 'See all for sale →', vi: 'Xem tất cả nhà bán →', ko: '매매 매물 전체 보기 →', ru: 'Всё на продажу →' }, lang);
+    ? forLang({ en: 'See all rentals →', vi: 'Xem tất cả nhà cho thuê →', ko: '임대 매물 전체 보기 →', ru: 'Вся аренда →', zh: '查看全部出租房源 →' }, lang)
+    : forLang({ en: 'See all for sale →', vi: 'Xem tất cả nhà bán →', ko: '매매 매물 전체 보기 →', ru: 'Всё на продажу →', zh: '查看全部出售房源 →' }, lang);
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10">

@@ -5,6 +5,9 @@ import type { Lang } from '@/lib/translations';
 import { getLangUrl } from '@/lib/langUrl';
 import { LIVE_LOCALES } from '@/lib/locales';
 import { useLanguage } from './LanguageProvider';
+import { forLang } from '@/lib/translations';
+
+const LANGUAGE_LABEL = { en: 'Language', zh: '语言' } as const;
 
 // Flag AND the language's own name, side by side.
 //
@@ -29,7 +32,7 @@ export default function LanguagePicker({ variant = 'inline', className = '' }: {
       <select
         value={lang}
         onChange={(e) => go(e.target.value)}
-        aria-label="Language"
+        aria-label={forLang(LANGUAGE_LABEL, lang)}
         className={`text-sm border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white ${className}`}
       >
         {LIVE_LOCALES.map((l) => (
@@ -40,7 +43,7 @@ export default function LanguagePicker({ variant = 'inline', className = '' }: {
   }
 
   return (
-    <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label="Language">
+    <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label={forLang(LANGUAGE_LABEL, lang)}>
       {LIVE_LOCALES.map((l) => {
         const active = l.code === lang;
         return (

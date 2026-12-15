@@ -19,19 +19,21 @@ export default function ForeignEligibleBadge({ buildingName, size = 'sm', href }
   const { lang } = useLanguage();
   const isVi = lang === 'vi';
 
-  const label = forLang({ en: 'Foreign Buyer Eligible', vi: 'Người nước ngoài được mua', ko: '외국인 구입 가능', ru: 'Доступно иностранцам' }, lang);
+  const label = forLang({ en: 'Foreign Buyer Eligible', vi: 'Người nước ngoài được mua', ko: '외국인 구입 가능', ru: 'Доступно иностранцам', zh: '外国人可购买' }, lang);
   const tooltip = buildingName
     ? forLang({
         en: `${buildingName} is approved for foreign ownership.`,
         vi: `Người nước ngoài được phép sở hữu căn hộ tại ${buildingName}.`,
         ko: `${buildingName}은(는) 외국인 소유가 허용된 건물입니다.`,
         ru: `${buildingName} одобрен для покупки иностранцами.`,
+        zh: `${buildingName} 已获批允许外国人购买持有。`,
       }, lang)
     : forLang({
         en: 'This building is approved for foreign ownership.',
         vi: 'Người nước ngoài được phép sở hữu căn hộ tại tòa nhà này.',
         ko: '이 건물은 외국인 소유가 허용되어 있습니다.',
         ru: 'Этот дом одобрен для покупки иностранцами.',
+        zh: '该楼盘已获批允许外国人购买持有。',
       }, lang);
 
   const padding = size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm';
