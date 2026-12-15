@@ -10,7 +10,7 @@ const CHANNEL_URL = 'https://www.youtube.com/@DaNangHomes43/shorts';
 // Hover (desktop) mounts a muted, looping, non-interactive YouTube preview over
 // the card; a click mounts the real player with sound. 4 live iframes up front
 // would be heavy, so nothing loads until the pointer arrives.
-function Tour({ video, playLabel }: { video: VideoTour; playLabel: string }) {
+function Tour({ video, playLabel, perMonth }: { video: VideoTour; playLabel: string; perMonth: string }) {
   const [playing, setPlaying] = useState(false);
   const [hover, setHover] = useState(false);
   const thumb = video.thumbUrl || `https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`;
@@ -37,6 +37,8 @@ function Tour({ video, playLabel }: { video: VideoTour; playLabel: string }) {
             onClick={() => setPlaying(true)}
             aria-label={`${playLabel}: ${video.title}`}
             className="absolute inset-0 w-full h-full group text-left"
+            // The title is the YouTube video's own (English) title: channel content, not page copy.
+            data-listing-text
           >
             {/* The stored thumb is a 380x676 card: logo band on top, photo at y 162-466 (clean of the baked-in price tag at y 468+), title below.
                 The sharp photo band is cropped out and fills the top ~70% of the card (no logo/title). */}
@@ -46,7 +48,7 @@ function Tour({ video, playLabel }: { video: VideoTour; playLabel: string }) {
             </span>
             {amount && (
               <span className="absolute left-3 top-[70%] -translate-y-1/2 rounded-xl bg-blue-600 px-3 py-1.5 text-xl font-extrabold leading-none text-white shadow-lg shadow-blue-600/40">
-                {amount}<small className="ml-1 text-xs font-semibold opacity-85">/mo</small>
+                {amount}<small className="ml-1 text-xs font-semibold opacity-85">{perMonth}</small>
               </span>
             )}
             <span className="absolute inset-x-0 bottom-0 top-[70%] px-4 pt-6 text-sm font-semibold leading-snug text-slate-800 line-clamp-3">
@@ -99,6 +101,7 @@ export default function VideoTours({ videos }: { videos: VideoTour[] }) {
             key={v.videoId}
             video={v}
             playLabel={forLang({ en: 'Play video', vi: 'Phát video', ko: '동영상 재생', ru: 'Смотреть видео', zh: '播放视频' }, lang)}
+            perMonth={forLang({ en: '/mo', vi: '/tháng', ko: '/월', ru: '/мес', zh: '/月' }, lang)}
           />
         ))}
       </div>
