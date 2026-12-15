@@ -1,6 +1,7 @@
 import type { Lang } from './translations';
 import { AGENT_COPY_KO } from './agentCopy.ko';
 import { AGENT_COPY_RU } from './agentCopy.ru';
+import { AGENT_COPY_ZH } from './agentCopy.zh';
 
 /**
  * Copy for the agent-facing surface, in both languages.
@@ -53,7 +54,7 @@ export interface AgentCopy {
 
 // Only en/vi today — Korean and Russian read through forLang() and fall back to
 // English until this copy is translated.
-export const AGENT_COPY: Record<'en' | 'vi' | 'ko' | 'ru', AgentCopy> = {
+export const AGENT_COPY: Record<Lang, AgentCopy> = {
   en: {
     directoryTitle: 'Real Estate Agents in Da Nang',
     directoryIntro:
@@ -200,6 +201,7 @@ export const AGENT_COPY: Record<'en' | 'vi' | 'ko' | 'ru', AgentCopy> = {
   },
   ko: AGENT_COPY_KO,
   ru: AGENT_COPY_RU,
+  zh: AGENT_COPY_ZH,
 };
 
 /** Canonical paths per language. The Vietnamese side nests the profile under the

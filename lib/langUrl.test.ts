@@ -35,3 +35,19 @@ test('home, rent/sale and listings still map as before', () => {
   assert.equal(getLangUrl('/for-rent', 'vi'), '/vi/thue');
   assert.equal(getLangUrl('/vi/listing/x', 'ko'), '/ko/listing/x');
 });
+test('Simplified Chinese (zh) maps like Korean/Russian: English path words under /zh', () => {
+  assert.equal(getLangUrl('/ko/for-rent', 'zh'), '/zh/for-rent');
+  assert.equal(getLangUrl('/zh/for-sale', 'en'), '/for-sale');
+  assert.equal(getLangUrl('/zh/listing/abc-123', 'vi'), '/vi/listing/abc-123');
+  assert.equal(getLangUrl('/vi/gioi-thieu', 'zh'), '/zh/about');
+  assert.equal(getLangUrl('/zh/knowledge', 'ru'), '/ru/knowledge');
+  assert.equal(getLangUrl('/', 'zh'), '/zh');
+  assert.equal(getLangUrl('/vi/thue/hai-chau', 'zh'), '/zh/for-rent/hai-chau');
+});
+test('zh stays out of hreflang until its locale is live', async () => {
+  const { footerAlternates, FOOTER_PAGES } = await import('./footerPages');
+  const { localeOf } = await import('./locales');
+  assert.equal(FOOTER_PAGES.about.zh, '/zh/about');
+  const langs = footerAlternates('about', 'en').languages as Record<string, string>;
+  assert.equal('zh-Hans' in langs, localeOf('zh').live);
+});

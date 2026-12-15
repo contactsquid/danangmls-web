@@ -2,7 +2,7 @@
 // (components/ListingsMap.tsx) and each listing page's location map
 // (components/ListingLocationMap.tsx). HTML strings because Leaflet markers are.
 import type { Listing } from './types';
-import type { Translations } from './translations';
+import type { Lang, Translations } from './translations';
 import { PIN_ICONS, pinKind } from './geo/pinIcon';
 import { shortPrice } from './geo/shortPrice';
 import { bedroomsLabel } from './propertyTypes';
@@ -10,7 +10,6 @@ import { mainPrice, refPrice } from './appPrice';
 import { convertPrice, localizeDistrict, localizedTitle } from './price';
 import { listingHref } from './facets';
 
-type Lang = 'en' | 'vi' | 'ko' | 'ru';
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 

@@ -21,6 +21,8 @@ export const LOCALES: LocaleDef[] = [
   { code: 'vi', flag: '🇻🇳', native: 'Tiếng Việt', english: 'Vietnamese', live: true  },
   { code: 'ko', flag: '🇰🇷', native: '한국어',       english: 'Korean',     live: true  },
   { code: 'ru', flag: '🇷🇺', native: 'Русский',    english: 'Russian',    live: true  },
+  // Simplified Chinese: hidden until its routes, copy and hreflang are ready (launch flips this).
+  { code: 'zh', flag: '🇨🇳', native: '简体中文',     english: 'Chinese',    live: false },
 ];
 
 export const LIVE_LOCALES = LOCALES.filter((l) => l.live);

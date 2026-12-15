@@ -15,7 +15,7 @@ const CITY_SITES: Record<string, string> = {
 const LOTUS = 'https://lotusmls.com';
 const LOTUS_SLUG: Record<string, string> = { saigon: 'ho-chi-minh-city', danang: 'da-nang' };
 
-type Names = Record<string, { en: string; vi: string; ko: string; ru: string }>;
+type Names = Record<string, { en: string; vi: string; ko: string; ru: string; zh: string }>;
 const CITY_NAMES = NAMES as Names;
 
 // The 12 cities with the most listings on LotusMLS, separately for rentals and for sale (Blake, 2026-10-09).

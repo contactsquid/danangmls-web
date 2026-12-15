@@ -1,5 +1,5 @@
 // The cities LotusMLS knows about (2026-10-01).
-//  - cityNames.json: the 25 scraped cities, with names in all four site languages
+//  - cityNames.json: the 25 scraped cities, with names in all five site languages
 //    (from ~/projects/lotusmls-geo/cities/*/meta.json and the three city sites).
 //  - vietnamPlaces.json: every city and town in Vietnam (GADM level 2, 630 entries),
 //    for agents posting directly — "any city in Vietnam, not just the top 25" (Blake).
@@ -8,7 +8,7 @@ import NAMES from './cityNames.json';
 import PLACES from './vietnamPlaces.json';
 import type { Lang } from './translations';
 
-type Names = { en: string; vi: string; ko: string; ru: string; label?: Record<string, string>; center?: [number, number] };
+type Names = { en: string; vi: string; ko: string; ru: string; zh: string; label?: Record<string, string>; center?: [number, number] };
 export interface Place { slug: string; en: string; vi: string; province: string; provinceVi: string; type: string; scraped: boolean; aliases?: string[] }
 
 const NAMED = NAMES as unknown as Record<string, Names>;
@@ -25,7 +25,7 @@ export function cityName(slug: string | undefined, lang: Lang | string = 'en'): 
   if (!slug) return '';
   const n = NAMED[slug];
   if (n) {
-    const l = (lang === 'vi' || lang === 'ko' || lang === 'ru') ? lang : 'en';
+    const l = (lang === 'vi' || lang === 'ko' || lang === 'ru' || lang === 'zh') ? lang : 'en';
     return n.label?.[l] ?? n[l];
   }
   const p = BY_SLUG.get(slug);

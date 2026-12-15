@@ -121,7 +121,7 @@ export function facetImage(f: Facet): { image?: string; ogImage?: string } {
 // Latin-script, stable, and readable in a link.
 export function facetBase(mode: Mode, langIn: Lang): string {
   if (langIn === 'vi') return mode === 'rent' ? '/vi/thue' : '/vi/mua-ban';
-  const prefix = langIn === 'ko' ? '/ko' : langIn === 'ru' ? '/ru' : '';
+  const prefix = langIn === 'ko' ? '/ko' : langIn === 'ru' ? '/ru' : langIn === 'zh' ? '/zh' : '';
   return `${prefix}${mode === 'rent' ? '/for-rent' : '/for-sale'}`;
 }
 /** A listing detail URL in the active language. English at the root, every other

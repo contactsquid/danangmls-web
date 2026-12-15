@@ -15,4 +15,5 @@ test('a page target lands in the visitor language', () => {
   assert.equal(getLangUrl('/for-rent/commercial', 'en'), '/for-rent/commercial');
   assert.match(getLangUrl('/for-rent/commercial', 'vi'), /^\/vi\/thue\//);
   assert.equal(getLangUrl('/for-rent/commercial', 'ko'), '/ko/for-rent/commercial');
+  assert.equal(getLangUrl('/for-rent/commercial', 'zh'), '/zh/for-rent/commercial');
 });

@@ -3,8 +3,8 @@
 // won for ko, rubles for ru). Listings store USD strings like "$500/month" or "$760-$950/month";
 // everything here is converted from that. Keep the rates in step with ./price.
 import { VND_RATE, KRW_RATE, RUB_RATE, priceLow } from './price';
+import type { Lang } from './translations';
 
-type Lang = 'en' | 'vi' | 'ko' | 'ru';
 const NBSP = ' ';
 
 const commaDec = (n: number) => String(n).replace('.', ',');

@@ -1,6 +1,6 @@
 // The buyer's guide + building list on the Foreign-Buyer-Eligible page (/for-sale/foreign-buyer-eligible).
 // Facts come from the Da Nang Department of Construction lists (see lib/foreignEligibleBuildings.ts),
-// checked 2026-10-25. Translated for en/vi/ko/ru; Vietnamese follows the vietnamese-landing-copy skill (quý khách register).
+// checked 2026-10-25. Translated for en/vi/ko/ru/zh; Vietnamese follows the vietnamese-landing-copy skill (quý khách register).
 import Link from 'next/link';
 import type { Lang } from '@/lib/translations';
 import type { Listing } from '@/lib/types';
@@ -138,6 +138,38 @@ const T = {
     leaseH: 'Чем отличается долгосрочная аренда',
     lease: 'Проекты с пометкой «Долгосрочная аренда» расположены на коммерческой или туристической земле, поэтому это не жильё и их нет в жилых списках города. Иностранцы всё же могут купить здесь по договору долгосрочной аренды или кондотеля (обычно до 50 лет) вместо «розовой книги». Ваши права определяет договор, поэтому обязательно покажите его юристу.',
     source: 'Источники: объявления Департамента строительства Дананга, партии 1–7 (2019–2026); Закон о жилье 2023 года. Проверено 25 октября 2026 года. Это общая информация, а не юридическая консультация.',
+  },  zh: {
+    h2: '外国人在岘港买房指南',
+    intro: '外国人可以在岘港拥有房产，但只能购买市政府已向外国人开放的项目，而且每个项目都有外国人购买配额。下面整理了相关规定、买房流程，以及岘港建设厅批准的全部项目。',
+    rulesH: '规定要点',
+    rules: [
+      ['谁可以买', '获准入境越南的外国个人（持有效护照并有入境章；享有外交特权和豁免的人员除外），以及在越南经营的外国机构。'],
+      ['能买什么', '已向外国人开放的商品房项目中的公寓，以及独栋住宅或别墅。不能购买土地，国防、安全区域内的房产也不在此列。'],
+      ['配额上限', '同一栋楼内，外国人合计最多可持有 30% 的公寓。住宅和别墅：最多为一个项目的 10%，且同一坊（phường）内不超过 250 套。'],
+      ['产权年限', '你会拿到产权证（俗称“粉红本”），自签发之日起最长 50 年，可续期一次。越南业主则是长期产权。'],
+      ['出租与转让', '房子可以出租、出售、赠与或由继承人继承。卖给越南买家，对方获得长期产权；卖给外国买家，对方承接剩余年限。'],
+    ],
+    stepsH: '买房流程',
+    steps: [
+      '先确认项目在下方的市政府名单上，并请中介向楼盘物业确认外国人配额是否还有剩余。',
+      '签订定金协议，再签买卖合同（SPA）：买新房和开发商签，买二手房则和业主签经公证的合同。',
+      '通过越南境内的银行账户以越南盾付款，并保留转账凭证，以后把卖房款汇出境外时会用到。',
+      '由开发商或卖方向岘港土地登记办公室申请以你的名字办理粉红本。',
+    ],
+    costs: '常见费用：新房 10% 增值税（通常已含在房价中）、新房 2% 维修基金、0.5% 登记费，二手房转让需缴 2% 个人所得税（一般由卖方承担）。交定金前，请先找律师审阅合同。',
+    approvedH: '允许外国人购买或长期租赁的项目',
+    approvedNote: '允许外国人购买的项目由岘港建设厅在 2019 年至 2026 年间分七批公布。“长期租赁”项目位于商业用地上，以租赁形式卖给外国人；“开发商自述”表示开发商称可向外国人出售，但我们尚未在市政府公布的名单中找到。区名沿用 2025 年以前的旧行政区划，也是大多数人仍在使用的叫法。',
+    leaseLabel: '长期租赁',
+    developerLabel: '开发商自述',
+    cols: ['项目', '区域', '状态', '外国人配额', '在售房源'],
+    official: '官方名称',
+    see: '查看',
+    unlistedH: '向外国买家推广，但不在市政府名单上的项目',
+    unlistedNote: '这些项目有中介向外国人推荐，但并未出现在建设厅公布的任何名单中。交定金前，请向开发商索取该项目允许外国人持有的批准文件。',
+    notH: '不对外国人开放的项目',
+    leaseH: '长期租赁和产权有什么不同？',
+    lease: '表中标注“长期租赁”的项目位于商业或旅游用地上，不属于住宅，因此不会出现在市政府的住宅名单中。外国人仍然可以购买，但签的是长期租赁合同或酒店式公寓（condotel）合同（通常最长 50 年），而不是拿粉红本。你的权益完全取决于合同条款，签约前务必请律师把关。',
+    source: '资料来源：岘港建设厅第 1 至第 7 批公告（2019–2026 年）；《2023 年住房法》。最后核实日期：2026 年 10 月 25 日。本文仅供参考，不构成法律意见。',
   },
 };
 
@@ -147,12 +179,14 @@ const T = {
 const DISTRICT: Record<string, Record<string, string>> = {
   vi: { 'Hai Chau': 'Hải Châu', 'Son Tra': 'Sơn Trà', 'Ngu Hanh Son': 'Ngũ Hành Sơn', 'Thanh Khe': 'Thanh Khê', 'Cam Le (Hoa Xuan)': 'Cẩm Lệ (Hòa Xuân)' },
   ko: { 'Hai Chau': '하이쩌우', 'Son Tra': '선짜', 'Ngu Hanh Son': '응우한선', 'Thanh Khe': '타인케', 'Cam Le (Hoa Xuan)': '깜레(호아쑤언)' },
+  zh: { 'Hai Chau': '海洲', 'Son Tra': '山茶', 'Ngu Hanh Son': '五行山', 'Thanh Khe': '清溪', 'Cam Le (Hoa Xuan)': '锦丽（和春）' },
   ru: {},
 };
 const MONTH: Record<string, Record<string, string>> = {
   vi: { Nov: '11', Feb: '2' },
   ko: { Nov: '11월', Feb: '2월' },
   ru: { Nov: 'ноя', Feb: 'фев' },
+  zh: { Nov: '11月', Feb: '2月' },
 };
 const OFFICIAL: Record<string, Record<string, string>> = {
   vi: {
@@ -170,10 +204,16 @@ const OFFICIAL: Record<string, Record<string, string>> = {
     'New Town commercial & sports urban area': 'Коммерческо-спортивный городской район New Town',
     'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Высотные апартаменты Tuyên Sơn (ранее The Estuary)',
   },
+  zh: {
+    'Apartment buildings on lots B4-1 & B4-2, Han River tourism zone': '韩江旅游区 B4-1、B4-2 地块公寓楼',
+    'New Town commercial & sports urban area': 'New Town 商业体育新城区',
+    'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Tuyên Sơn 高层公寓（原 The Estuary）',
+  },
 };
 const SOURCE: Record<string, Record<string, string>> = {
   ko: { 'Department of Construction, 2021': '건설국, 2021년', 'Confirmed by DanangMLS, 2026': 'DanangMLS 확인, 2026년' },
   ru: { 'Department of Construction, 2021': 'Департамент строительства, 2021', 'Confirmed by DanangMLS, 2026': 'подтверждено DanangMLS, 2026' },
+  zh: { 'Department of Construction, 2021': '建设厅，2021年', 'Confirmed by DanangMLS, 2026': 'DanangMLS 核实，2026年' },
 };
 function localBatch(batch: string, lang: Lang): string {
   const m = batch.match(/^Batch (\d) \((?:(\w+) )?(\d{4})\)$/);
@@ -182,6 +222,7 @@ function localBatch(batch: string, lang: Lang): string {
   const mo = mon ? MONTH[lang][mon] : '';
   if (lang === 'vi') return `Đợt ${n} (${mo ? mo + '/' : ''}${yr})`;
   if (lang === 'ko') return `${n}차 (${yr}년${mo ? ' ' + mo : ''})`;
+  if (lang === 'zh') return `第${n}批（${yr}年${mo}）`;
   return `Партия ${n} (${mo ? mo + ' ' : ''}${yr})`;
 }
 function localUnits(u: string, lang: Lang): string {
@@ -190,6 +231,7 @@ function localUnits(u: string, lang: Lang): string {
     vi: [/ of /, ' / ', /,/g, '.', ' apartments + ', ' căn hộ + ', ' villas', ' biệt thự'],
     ko: [/ of /, ' / ', /,/g, ',', ' apartments + ', '개 아파트 + ', ' villas', '개 빌라'],
     ru: [/ of /, ' из ', /,/g, ' ', ' apartments + ', ' квартир + ', ' villas', ' вилл'],
+    zh: [/ of /, ' / ', /,/g, ',', ' apartments + ', ' 套公寓 + ', ' villas', ' 栋别墅'],
   }[lang] as [RegExp, string, RegExp, string, string, string, string, string];
   return u.replace(r[0], r[1]).replace(r[2], r[3]).replace(r[4], r[5]).replace(r[6], r[7]);
 }

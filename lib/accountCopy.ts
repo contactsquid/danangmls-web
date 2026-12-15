@@ -16,6 +16,7 @@ export const ADD_PROPERTY_NAV = {
   vi: 'Đăng tin',
   ko: '매물 등록',
   ru: 'Разместить объект',
+  zh: '发布房源',
 } as const;
 
 export interface AccountCopy {
@@ -416,7 +417,7 @@ export function safeNext(next: string | undefined, fallback: string): string {
 
 
 /** Unique agent names and the signup "Are these yours?" step (2026-11-26), in all
- *  four languages. Kept out of AccountCopy (EN/VI only) so ko/ru do not fall back
+ *  every site language. Kept out of AccountCopy (EN/VI only) so ko/ru/zh do not fall back
  *  to English on the one message that tells an agent why signup stopped. */
 export interface AgentNameCopy {
   /** Another profile already has this name (agentNameKey). */
@@ -462,5 +463,13 @@ export const AGENT_NAME_COPY: Record<Lang, AgentNameCopy> = {
     claimYes: 'Да, это мои',
     claimNo: 'Нет, это другой человек',
     claimAutoApproved: 'Профиль сохранен. Ваш номер телефона совпадает с номером в этих объявлениях, поэтому они привязаны к вашему профилю.',
+  },
+  zh: {
+    nameTaken: name => `已有名为“${name}”的中介主页。请加上能区分你的信息，比如姓氏、公司或负责区域（例如“Bích Ngọc Sơn Trà”）。`,
+    nameIsSomeoneElse: '那请换一个能和这位中介区分开的名字，比如加上你的姓氏、公司或负责区域。',
+    claimPrompt: (n, name) => `我们找到以“${name}”名义发布的 ${n} 套房源，这些是你的吗？`,
+    claimYes: '是的，是我的房源',
+    claimNo: '不是，那是别人',
+    claimAutoApproved: '主页已保存。你的手机号与这些房源上的号码一致，房源已自动关联到你的主页。',
   },
 };

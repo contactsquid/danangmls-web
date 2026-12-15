@@ -59,8 +59,8 @@ export default async function DistrictComboPage({ mode, districtSlug, subSlug, l
   const siblings = combosWithInventory(all, [combo.district]).filter(x => !(x.sub.kind === combo.sub.kind && x.sub.value === combo.sub.value));
   const types = [...(mode === 'sale' ? SALE_TYPES : RENT_TYPES)];
   const districtFacet = { kind: 'district' as const, value: combo.district };
-  const crumbName = (l: Lang, m: Mode) => ({ en: ['For Rent', 'For Sale'], vi: ['Cho thuê', 'Mua bán'], ko: ['임대', '매매'], ru: ['Аренда', 'Продажа'] }[l][m === 'rent' ? 0 : 1]);
-  const allIn = { en: (r: string, d: string) => `All ${r} in ${d}`, vi: (_: string, d: string) => `Tất cả tin tại ${d}`, ko: (_: string, d: string) => `${d} 전체 매물`, ru: (_: string, d: string) => `Все объявления: ${d}` }[lang];
+  const crumbName = (l: Lang, m: Mode) => ({ en: ['For Rent', 'For Sale'], vi: ['Cho thuê', 'Mua bán'], ko: ['임대', '매매'], ru: ['Аренда', 'Продажа'], zh: ['出租', '出售'] }[l][m === 'rent' ? 0 : 1]);
+  const allIn = { en: (r: string, d: string) => `All ${r} in ${d}`, vi: (_: string, d: string) => `Tất cả tin tại ${d}`, ko: (_: string, d: string) => `${d} 전체 매물`, ru: (_: string, d: string) => `Все объявления: ${d}`, zh: (_: string, d: string) => `${d}全部房源` }[lang];
   const crumbs = {
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [

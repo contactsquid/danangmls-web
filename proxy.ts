@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from '@/lib/supabase/config';
+import type { Lang } from '@/lib/translations';
 
 // Next.js 16 renamed Middleware to Proxy; same behaviour, and it now runs on the
 // Node.js runtime. Its one job here is refreshing the Supabase auth token and
@@ -16,7 +17,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, isSupabaseConfigured } from '@/lib/sup
 // verified against a real build, for Googlebot too. Proxy runs before rendering,
 // so NextResponse.redirect is a true 308. See lib/redirects.ts for why this reads
 // a cached manifest instead of doing a lookup per request.
-const LISTING_PATH_RE = /^\/(?:vi\/|ko\/|ru\/)?listing\/([a-z0-9-]+)\/?$/i;
+const LISTING_PATH_RE = /^\/(?:vi\/|ko\/|ru\/|zh\/)?listing\/([a-z0-9-]+)\/?$/i;
 
 // Cross-domain SSO (additive, 2026-09-28): the sibling city sites share one
 // Supabase auth project, so the same credentials already work on both — see
@@ -82,7 +83,7 @@ async function listingRedirect(request: NextRequest): Promise<NextResponse | nul
     if (isPageTarget(to)) {
       // A rent/sale page target (e.g. a rented listing -> for-rent/commercial), in the visitor's language.
       const { getLangUrl } = await import('@/lib/langUrl');
-      const lang = (/^\/(vi|ko|ru)\//.exec(request.nextUrl.pathname)?.[1] ?? 'en') as 'en' | 'vi' | 'ko' | 'ru';
+      const lang = (/^\/(vi|ko|ru|zh)\//.exec(request.nextUrl.pathname)?.[1] ?? 'en') as Lang;
       url.pathname = getLangUrl(`/${to}`, lang);
       return NextResponse.redirect(url, 308);
     }
@@ -160,5 +161,6 @@ export const config = {
     '/vi/listing/:slug',
     '/ko/listing/:slug',
     '/ru/listing/:slug',
+    '/zh/listing/:slug',
   ],
 };

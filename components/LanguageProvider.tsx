@@ -9,7 +9,7 @@ import { translations, type Lang, type Translations } from '@/lib/translations';
 //
 // Matched as a whole segment rather than with startsWith: '/vi' as a prefix also
 // matches '/video', and that class of bug is silent.
-const PREFIXED: Lang[] = ['vi', 'ko', 'ru'];
+const PREFIXED: Lang[] = ['vi', 'ko', 'ru', 'zh'];
 
 export function useLanguage(): { lang: Lang; t: Translations } {
   const pathname = usePathname() || '/';

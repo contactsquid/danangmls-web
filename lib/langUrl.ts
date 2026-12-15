@@ -13,6 +13,7 @@ const SHAPES = [
   { prefix: '/vi', rent: '/vi/thue',     sale: '/vi/mua-ban' },
   { prefix: '/ko', rent: '/ko/for-rent', sale: '/ko/for-sale' },
   { prefix: '/ru', rent: '/ru/for-rent', sale: '/ru/for-sale' },
+  { prefix: '/zh', rent: '/zh/for-rent', sale: '/zh/for-sale' },
   { prefix: '',    rent: '/for-rent',    sale: '/for-sale' },
 ] as const;
 
