@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
-import { FOOTER_PAGES } from '@/lib/footerPages';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { footerAlternates } from '@/lib/footerPages';
 
 export const metadata: Metadata = {
   title: '关于DanangMLS',
   description: 'DanangMLS是越南岘港和会安的房源信息平台（MLS），汇总出租和出售的住宅、公寓、别墅和土地。本地中介房源集中展示，每天更新。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates(FOOTER_PAGES.about.zh, FOOTER_PAGES.about.en),
+  alternates: footerAlternates('about', 'zh'),
   openGraph: ZH_OPEN_GRAPH,
 };
 

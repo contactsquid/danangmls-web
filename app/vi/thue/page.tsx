@@ -1,4 +1,5 @@
 import { getListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { RENT_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -27,14 +28,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Nhà cho thuê Đà Nẵng: căn hộ, nhà nguyên căn, biệt thự',
   description: 'Nhà cho thuê Đà Nẵng và Hội An: căn hộ, nhà nguyên căn, biệt thự. Tin đăng cập nhật mỗi ngày từ môi giới bất động sản địa phương.',
-  alternates: {
-    canonical: 'https://danangmls.com/vi/thue',
-    languages: {
-      en: 'https://danangmls.com/for-rent',
-      vi: 'https://danangmls.com/vi/thue',
-      'x-default': 'https://danangmls.com/for-rent',
-    },
-  },
+  alternates: fullAlternates('/vi/thue', '/for-rent', '/vi/thue'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'vi_VN',

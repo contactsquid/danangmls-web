@@ -24,7 +24,6 @@ import { popularBuildings } from '@/lib/buildings';
 import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { withMapPreview } from '@/lib/mapPreview';
-import { zhAlternates } from '@/lib/zhAlternates';
 
 const BASE = 'https://danangmls.com';
 
@@ -41,14 +40,11 @@ export async function facetMetadata(mode: Mode, lang: Lang, filterSlug: string, 
   const c = facetContent(facet, mode, lang, filtered.length);
   const enUrl = BASE + facetUrl(mode, 'en', facet);
   const viUrl = BASE + facetUrl(mode, 'vi', facet);
-  // zh (hidden until launch) is self-canonical with en + x-default only.
   const self = lang === 'vi' ? viUrl : lang === 'zh' ? BASE + facetUrl(mode, 'zh', facet) : enUrl;
   return withMapPreview({
     title: c.title,
     description: c.description,
-    alternates: lang === 'zh'
-      ? zhAlternates(self, enUrl)
-      : { canonical: self, languages: { en: enUrl, vi: viUrl, 'x-default': enUrl } },
+    alternates: { canonical: self, languages: { en: enUrl, vi: viUrl, 'zh-Hans': BASE + facetUrl(mode, 'zh', facet), 'x-default': enUrl } },
     // Facet pages previously declared no images at all, so every one of them
     // shared as the site logo. Use the building's own photo where we have one;
     // socialImages falls back to the site default and, critically, feeds BOTH

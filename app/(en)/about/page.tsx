@@ -15,7 +15,7 @@ export default function AboutPage() {
         <p className="text-slate-600 leading-relaxed mb-4">
           DanangMLS is a multiple listing service for real estate in <strong>Da Nang and Hoi An, Vietnam</strong>.
           We aggregate houses, apartments, villas, and land for rent and for sale into one clean, searchable
-          place, available in English, Vietnamese, Korean and Russian.
+          place, available in English, Vietnamese, Korean, Russian and Chinese.
         </p>
         <p className="text-slate-600 leading-relaxed mb-4">
           Listings are collected from local agents and property owners and refreshed daily, so what you see

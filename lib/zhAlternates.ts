@@ -1,15 +1,33 @@
 import { OG_DEFAULT_IMAGES } from './ogImage';
 
-// Metadata `alternates` for a /zh page while Chinese is hidden (locales.ts zh live:false):
-// a self canonical plus en + x-default only. No zh-Hans and no vi/ko/ru twins point at /zh
-// until launch; Task 9 (go-live) adds zh-Hans here and in every other page's hreflang map.
 const BASE = 'https://danangmls.com';
+const abs = (p: string) => (p.startsWith('http') ? p : p === '/' ? BASE : `${BASE}${p}`);
+const under = (prefix: string, enPath: string) => (enPath === '/' ? prefix : `${prefix}${enPath}`);
 
-export function zhAlternates(zhPath: string, enPath: string) {
-  const abs = (p: string) => (p.startsWith('http') ? p : p === '/' ? BASE : `${BASE}${p}`);
+/** Full hreflang set (en, vi, ko, ru, zh-Hans + x-default) for a page that has a twin in every
+ *  language under the same English-path words (home, for-rent, for-sale, listing). `viPath` is the
+ *  Vietnamese twin, whose path words differ. Every language's page uses this one map, so the
+ *  return links Google requires always match. */
+export function fullAlternates(canonicalPath: string, enPath: string, viPath: string) {
+  return {
+    canonical: abs(canonicalPath),
+    languages: {
+      en: abs(enPath),
+      vi: abs(viPath),
+      ko: abs(under('/ko', enPath)),
+      ru: abs(under('/ru', enPath)),
+      'zh-Hans': abs(under('/zh', enPath)),
+      'x-default': abs(enPath),
+    },
+  };
+}
+
+/** Metadata `alternates` for a /zh page (self canonical + the full twin set). */
+export function zhAlternates(zhPath: string, enPath: string, viPath?: string) {
+  if (viPath) return fullAlternates(zhPath, enPath, viPath);
   return {
     canonical: abs(zhPath),
-    languages: { en: abs(enPath), 'x-default': abs(enPath) },
+    languages: { en: abs(enPath), 'zh-Hans': abs(zhPath), 'x-default': abs(enPath) },
   };
 }
 

@@ -21,7 +21,7 @@ interface FaqGroup {
 const GENERAL: FaqGroup[] = [
   {
     q: 'DanangMLS là gì?',
-    a: 'DanangMLS (danangmls.com) là hệ thống niêm yết bất động sản chung (MLS) tại Đà Nẵng và Hội An. Tại đây có nhà phố, căn hộ, biệt thự và đất cho thuê, cần bán, được tổng hợp từ môi giới và chủ nhà địa phương, cập nhật hằng ngày bằng tiếng Việt, tiếng Anh, tiếng Hàn và tiếng Nga.',
+    a: 'DanangMLS (danangmls.com) là hệ thống niêm yết bất động sản chung (MLS) tại Đà Nẵng và Hội An. Tại đây có nhà phố, căn hộ, biệt thự và đất cho thuê, cần bán, được tổng hợp từ môi giới và chủ nhà địa phương, cập nhật hằng ngày bằng tiếng Việt, tiếng Anh, tiếng Hàn, tiếng Nga và tiếng Trung.',
     links: [
       { href: '/vi/thue', label: 'Xem nhà cho thuê' },
       { href: '/vi/mua-ban', label: 'Xem nhà đất cần bán' },

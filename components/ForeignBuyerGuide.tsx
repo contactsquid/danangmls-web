@@ -207,7 +207,7 @@ const OFFICIAL: Record<string, Record<string, string>> = {
   zh: {
     'Apartment buildings on lots B4-1 & B4-2, Han River tourism zone': '韩江旅游区 B4-1、B4-2 地块公寓楼',
     'New Town commercial & sports urban area': '新城商业体育城区',
-    'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Tuyên Sơn 高层公寓（原河口公寓项目）',
+    'Tuyên Sơn high-rise apartments (formerly The Estuary)': 'Tuyên Sơn 高层公寓（原 The Estuary）',
     'FPT City Da Nang': '岘港 FPT 城',
     'Tháp Vườn': '花园塔',
     'P.A Tower': 'P.A 大厦',

@@ -1,4 +1,5 @@
 import { getListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { RENT_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -27,14 +28,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Аренда жилья в Дананге',
   description: 'Дома, квартиры и виллы в аренду в Дананге и Хойане, Вьетнам. Обновляется ежедневно от местных агентов.',
-  alternates: {
-    canonical: 'https://danangmls.com/ru/for-rent',
-    languages: {
-      en: 'https://danangmls.com/for-rent',
-      ru: 'https://danangmls.com/ru/for-rent',
-      'x-default': 'https://danangmls.com/for-rent',
-    },
-  },
+  alternates: fullAlternates('/ru/for-rent', '/for-rent', '/vi/thue'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'ru_RU',

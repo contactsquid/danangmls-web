@@ -17,7 +17,7 @@ interface FaqGroup {
 const GENERAL: FaqGroup[] = [
   {
     q: 'What is DanangMLS?',
-    a: 'DanangMLS (danangmls.com) is a multiple listing service for real estate in Da Nang and Hoi An, Vietnam — houses, apartments, villas, and land for rent and for sale, aggregated from local agents and property owners and refreshed daily, in English, Vietnamese, Korean and Russian.',
+    a: 'DanangMLS (danangmls.com) is a multiple listing service for real estate in Da Nang and Hoi An, Vietnam — houses, apartments, villas, and land for rent and for sale, aggregated from local agents and property owners and refreshed daily, in English, Vietnamese, Korean, Russian and Chinese.',
   },
   {
     q: 'Which areas does DanangMLS cover?',

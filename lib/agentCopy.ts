@@ -99,14 +99,14 @@ export const AGENT_COPY: Record<Lang, AgentCopy> = {
       },
       {
         "q": "How do I list my properties on DanangMLS as an agent?",
-        "a": "Create a free agent profile from the button below. Once your profile is live, your listings appear on it for buyers and renters searching in English, Vietnamese, Korean and Russian."
+        "a": "Create a free agent profile from the button below. Once your profile is live, your listings appear on it for buyers and renters searching in English, Vietnamese, Korean, Russian and Chinese."
       }
     ],
     emptyState: 'No agent profiles yet.',
     createFirst: 'Create the first agent profile',
     ctaHeading: 'Are you an agent in Da Nang?',
     ctaBody:
-      'Create a free profile to showcase your properties to buyers and renters searching DanangMLS in English, Vietnamese, Korean and Russian.',
+      'Create a free profile to showcase your properties to buyers and renters searching DanangMLS in English, Vietnamese, Korean, Russian and Chinese.',
     ctaButton: 'Create your agent profile',
     roleLabel: 'Real estate agent',
     independent: 'Independent',
@@ -171,14 +171,14 @@ export const AGENT_COPY: Record<Lang, AgentCopy> = {
       },
       {
         "q": "Môi giới đăng tin bất động sản lên DanangMLS như thế nào?",
-        "a": "Tạo hồ sơ môi giới miễn phí bằng nút bên dưới. Khi hồ sơ đã hoạt động, tin đăng của bạn sẽ hiện trên hồ sơ để khách thuê và khách mua tìm thấy, bằng tiếng Việt, tiếng Anh, tiếng Hàn hay tiếng Nga."
+        "a": "Tạo hồ sơ môi giới miễn phí bằng nút bên dưới. Khi hồ sơ đã hoạt động, tin đăng của bạn sẽ hiện trên hồ sơ để khách thuê và khách mua tìm thấy, bằng tiếng Việt, tiếng Anh, tiếng Hàn, tiếng Nga hay tiếng Trung."
       }
     ],
     emptyState: 'Chưa có hồ sơ môi giới nào.',
     createFirst: 'Tạo hồ sơ môi giới đầu tiên',
     ctaHeading: 'Bạn là môi giới tại Đà Nẵng?',
     ctaBody:
-      'Tạo hồ sơ miễn phí để giới thiệu nhà của bạn tới khách thuê và khách mua đang tìm trên DanangMLS, bằng tiếng Việt, tiếng Anh, tiếng Hàn hay tiếng Nga.',
+      'Tạo hồ sơ miễn phí để giới thiệu nhà của bạn tới khách thuê và khách mua đang tìm trên DanangMLS, bằng tiếng Việt, tiếng Anh, tiếng Hàn, tiếng Nga hay tiếng Trung.',
     ctaButton: 'Tạo hồ sơ môi giới',
     roleLabel: 'Môi giới bất động sản',
     independent: 'Tự do',
@@ -221,13 +221,14 @@ const BASE = 'https://danangmls.com';
 /** hreflang alternates. Both languages must point at the same pair, or Google
  *  treats them as unrelated pages and they compete instead of consolidating. */
 export function agentAlternates(kind: 'directory' | 'profile', slug = '') {
-  const path = (l: 'en' | 'vi' | 'ko' | 'ru') => kind === 'directory' ? agentPaths[l].directory : agentPaths[l].profile(slug);
+  const path = (l: 'en' | 'vi' | 'ko' | 'ru' | 'zh') => kind === 'directory' ? agentPaths[l].directory : agentPaths[l].profile(slug);
   return {
     languages: {
       'en-US': `${BASE}${path('en')}`,
       'vi-VN': `${BASE}${path('vi')}`,
       'ko-KR': `${BASE}${path('ko')}`,
       'ru-RU': `${BASE}${path('ru')}`,
+      'zh-Hans': `${BASE}${path('zh')}`,
       'x-default': `${BASE}${path('en')}`,
     },
   };

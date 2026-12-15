@@ -1,4 +1,5 @@
 import { getListings, getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import HomeHero from '@/components/HomeHero';
 import HomeMap from '@/components/HomeMap';
 import { forMap } from '@/lib/homeMap';
@@ -18,14 +19,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Bất động sản Đà Nẵng – Nhà cho thuê & mua bán',
   description: 'DanangMLS tổng hợp tin cho thuê và mua bán bất động sản Đà Nẵng và Hội An từ môi giới địa phương, cập nhật mỗi ngày. Xem bằng tiếng Việt hoặc tiếng Anh.',
-  alternates: {
-    canonical: 'https://danangmls.com/vi',
-    languages: {
-      en: 'https://danangmls.com',
-      vi: 'https://danangmls.com/vi',
-      'x-default': 'https://danangmls.com',
-    },
-  },
+  alternates: fullAlternates('/vi', '/', '/vi'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'vi_VN',

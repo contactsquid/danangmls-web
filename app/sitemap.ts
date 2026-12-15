@@ -47,7 +47,7 @@ export default async function sitemap() {
         changeFrequency: 'weekly' as const,
         priority: 0.5,
       },
-      ...(['ko', 'ru'] as const).map(l => ({
+      ...(['ko', 'ru', 'zh'] as const).map(l => ({
         url: `${BASE}/${l}/agent/${a.slug}`,
         lastModified: now,
         changeFrequency: 'weekly' as const,
@@ -75,7 +75,7 @@ export default async function sitemap() {
   ];
 
   const comboEntries = ([['rent', rentals], ['sale', forSale]] as const).flatMap(([m, ls]) =>
-    combosWithInventory(ls, [...SEO_DISTRICTS]).flatMap(c => (['en', 'vi', 'ko', 'ru'] as const).map(l => ({ url: comboUrl(m, c, l), lastModified: now, changeFrequency: 'daily' as const, priority: l === 'en' ? 0.6 : 0.5 }))));
+    combosWithInventory(ls, [...SEO_DISTRICTS]).flatMap(c => (['en', 'vi', 'ko', 'ru', 'zh'] as const).map(l => ({ url: comboUrl(m, c, l), lastModified: now, changeFrequency: 'daily' as const, priority: l === 'en' ? 0.6 : 0.5 }))));
 
   return [
     // English
@@ -107,8 +107,8 @@ export default async function sitemap() {
     { url: `${BASE}/vi/lien-he`,            lastModified: now, changeFrequency: 'yearly' as const, priority: 0.3 },
     { url: `${BASE}/vi/chinh-sach-bao-mat`, lastModified: now, changeFrequency: 'yearly' as const, priority: 0.2 },
     { url: `${BASE}/vi/dieu-khoan`,         lastModified: now, changeFrequency: 'yearly' as const, priority: 0.2 },
-    // Korean and Russian footer pages (lib/footerPages.ts)
-    ...(['ko', 'ru'] as const).flatMap(l => (Object.keys(FOOTER_PAGES) as FooterPage[]).map(page => ({
+    // Korean, Russian and Chinese footer pages (lib/footerPages.ts)
+    ...(['ko', 'ru', 'zh'] as const).flatMap(l => (Object.keys(FOOTER_PAGES) as FooterPage[]).map(page => ({
       url: `${BASE}${FOOTER_PAGES[page][l]}`, lastModified: now,
       changeFrequency: (page === 'agents' ? 'daily' : page === 'knowledge' ? 'weekly' : 'yearly') as 'daily' | 'weekly' | 'yearly',
       priority: page === 'agents' ? 0.5 : 0.2,

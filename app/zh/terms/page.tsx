@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
-import { FOOTER_PAGES } from '@/lib/footerPages';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { footerAlternates } from '@/lib/footerPages';
 
 export const metadata: Metadata = {
   title: '服务条款',
   description: '使用DanangMLS网站的条款。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates(FOOTER_PAGES.terms.zh, FOOTER_PAGES.terms.en),
+  alternates: footerAlternates('terms', 'zh'),
   openGraph: ZH_OPEN_GRAPH,
 };
 

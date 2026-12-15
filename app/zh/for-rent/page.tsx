@@ -27,8 +27,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: '岘港租房：公寓、住宅、别墅出租',
   description: '越南岘港和会安的住宅、公寓、别墅出租房源，本地中介每天更新，月租以越南盾显示并附人民币参考价。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates('/zh/for-rent', '/for-rent'),
+  alternates: zhAlternates('/zh/for-rent', '/for-rent', '/vi/thue'),
   openGraph: { ...ZH_OPEN_GRAPH },
 };
 

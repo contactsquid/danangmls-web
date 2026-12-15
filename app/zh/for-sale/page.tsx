@@ -25,8 +25,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: '岘港买房：房产出售',
   description: '越南岘港和会安的住宅、公寓、别墅和土地出售房源，每天更新，价格以越南盾显示并附人民币参考价。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates('/zh/for-sale', '/for-sale'),
+  alternates: zhAlternates('/zh/for-sale', '/for-sale', '/vi/mua-ban'),
   openGraph: { ...ZH_OPEN_GRAPH },
 };
 

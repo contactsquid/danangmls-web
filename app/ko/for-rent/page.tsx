@@ -1,4 +1,5 @@
 import { getListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { RENT_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -27,14 +28,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: '다낭 임대 주택',
   description: '베트남 다낭과 호이안의 주택, 아파트, 빌라 임대 매물. 현지 중개인이 매일 업데이트합니다.',
-  alternates: {
-    canonical: 'https://danangmls.com/ko/for-rent',
-    languages: {
-      en: 'https://danangmls.com/for-rent',
-      ko: 'https://danangmls.com/ko/for-rent',
-      'x-default': 'https://danangmls.com/for-rent',
-    },
-  },
+  alternates: fullAlternates('/ko/for-rent', '/for-rent', '/vi/thue'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'ko_KR',

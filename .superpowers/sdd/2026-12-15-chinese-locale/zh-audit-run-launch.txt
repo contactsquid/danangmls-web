@@ -1,0 +1,126 @@
+zh audit against http://localhost:3111
+allowlist: agents 54 (source 54, rendered cards 81), brands 22, buildings 62, wards 69, streets 614
+
+=== /zh
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 9
+    - [alt] 2 Bedroom Apartment for Rent in Da Nang: Prices, Buildings and Lease Tips (2026)
+    - 2 Bedroom Apartment for Rent in Da Nang: Prices, Buildings and Lease Tips (2026)
+    - 2 bedroom apartment for rent in Da Nang: 2026 prices (9-18 million VND), best areas, deposits, utili
+
+=== /zh/for-rent
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-sale
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-rent/hai-chau
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-rent/apartment
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-rent/hai-chau/apartment
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-sale/hai-chau
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-sale/apartment
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/for-sale/hai-chau/apartment
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/listing/3-bedroom-house-for-rent-in-son-tra-da-nang-s8bbnb
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/listing/modern-2-bedroom-apartment-for-sale-in-da-nang-heart-b58zr9
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 1
+    - Nguyễn Thị Kim Hiền
+
+=== /zh/agents
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 6
+    - Haviland
+    - Haviland Housing
+    - Haviland company
+
+=== /zh/agent/vy-tran
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 5
+    - [meta description] We're an American-Vietnamese family living in Da Nang. We built this business bec
+    - [meta og:description] We're an American-Vietnamese family living in Da Nang. We built this business 
+    - [meta twitter:description] We're an American-Vietnamese family living in Da Nang. We built this busi
+
+=== /zh/about
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/knowledge
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/contact
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/privacy-policy
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== /zh/terms
+  furniture English: 0
+  off-locale links: 0
+  untranslated listing text: 0
+
+=== Totals
+page	furniture	off-locale	untranslated-listing
+/zh	0	0	9
+/zh/for-rent	0	0	0
+/zh/for-sale	0	0	0
+/zh/for-rent/hai-chau	0	0	0
+/zh/for-rent/apartment	0	0	0
+/zh/for-rent/hai-chau/apartment	0	0	0
+/zh/for-sale/hai-chau	0	0	0
+/zh/for-sale/apartment	0	0	0
+/zh/for-sale/hai-chau/apartment	0	0	0
+/zh/listing/3-bedroom-house-for-rent-in-son-tra-da-nang-s8bbnb	0	0	0
+/zh/listing/modern-2-bedroom-apartment-for-sale-in-da-nang-heart-b58zr9	0	0	1
+/zh/agents	0	0	6
+/zh/agent/vy-tran	0	0	5
+/zh/about	0	0	0
+/zh/knowledge	0	0	0
+/zh/contact	0	0	0
+/zh/privacy-policy	0	0	0
+/zh/terms	0	0	0
+TOTAL	0	0	21
+
+PASS

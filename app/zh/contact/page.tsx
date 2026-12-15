@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
-import { FOOTER_PAGES } from '@/lib/footerPages';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { footerAlternates } from '@/lib/footerPages';
 
 export const metadata: Metadata = {
   title: '联系DanangMLS',
   description: '想了解越南岘港和会安的出租、出售房源？欢迎通过Zalo、WhatsApp或邮件联系DanangMLS团队。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates(FOOTER_PAGES.contact.zh, FOOTER_PAGES.contact.en),
+  alternates: footerAlternates('contact', 'zh'),
   openGraph: ZH_OPEN_GRAPH,
 };
 

@@ -49,6 +49,7 @@ const BRANDS: string[] = [
 ];
 // Distinctive developer/project brands used on their own in zh copy (not generic words).
 const BRAND_TOKENS: string[] = [
+  'The Estuary', // former English project name of Tuyên Sơn high-rise, kept as a proper name ("原 The Estuary")
   'FPT', // FPT Corporation: "FPT 城开发区", "FPT 大学" in the Ngu Hanh Son district copy
 ];
 // Extra building/project names that are English in the source data but are not

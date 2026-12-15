@@ -1,4 +1,5 @@
 import { getListings, getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { POPULAR_BUILDINGS, buildingMatches, buildingSlug, BUILDING_PAGE_MIN_LISTINGS } from '@/lib/buildingDefs';
 import { canonicalType } from '@/lib/propertyTypes';
 import { getAddressForListing, addressRoute } from '@/lib/addresses';
@@ -60,14 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: displayTitle,
     description,
-    alternates: {
-      canonical: `https://danangmls.com/vi/listing/${slug}`,
-      languages: {
-        en: `https://danangmls.com/listing/${slug}`,
-        vi: `https://danangmls.com/vi/listing/${slug}`,
-        'x-default': `https://danangmls.com/listing/${slug}`,
-      },
-    },
+    alternates: fullAlternates(`/vi/listing/${slug}`, `/listing/${slug}`, `/vi/listing/${slug}`),
     openGraph: {
       title: displayTitle,
       description,

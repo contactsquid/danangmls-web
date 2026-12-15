@@ -16,7 +16,7 @@ export default function ViAboutPage() {
         <p className="text-slate-600 leading-relaxed mb-4">
           DanangMLS là trang tổng hợp tin đăng bất động sản tại <strong>Đà Nẵng và Hội An, Việt Nam</strong>.
           Nhà, căn hộ, biệt thự và đất nền cho thuê hay đang bán đều được gom về một chỗ để bạn dễ tìm, bằng
-          tiếng Việt, tiếng Anh, tiếng Hàn và tiếng Nga.
+          tiếng Việt, tiếng Anh, tiếng Hàn, tiếng Nga và tiếng Trung.
         </p>
         <p className="text-slate-600 leading-relaxed mb-4">
           Tin đăng đến từ môi giới và chủ nhà địa phương, được cập nhật mỗi ngày nên luôn sát với thị trường hiện

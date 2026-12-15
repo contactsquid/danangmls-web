@@ -1,4 +1,5 @@
 import { getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { SALE_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -25,14 +26,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Houses for Sale in Da Nang, Vietnam | Real Estate & Properties',
   description: 'Browse houses, apartments, villas, and land for sale in Da Nang and Hoi An, Vietnam. Updated daily from local agents and live listings.',
-  alternates: {
-    canonical: 'https://danangmls.com/for-sale',
-    languages: {
-      en: 'https://danangmls.com/for-sale',
-      vi: 'https://danangmls.com/vi/mua-ban',
-      'x-default': 'https://danangmls.com/for-sale',
-    },
-  },
+  alternates: fullAlternates('/for-sale', '/for-sale', '/vi/mua-ban'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     title: 'Houses for Sale in Da Nang, Vietnam | Real Estate & Properties',

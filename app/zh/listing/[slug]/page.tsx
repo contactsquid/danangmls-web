@@ -61,8 +61,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: displayTitle,
     description,
-    // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-    alternates: zhAlternates(`/zh/listing/${slug}`, `/listing/${slug}`),
+    alternates: zhAlternates(`/zh/listing/${slug}`, `/listing/${slug}`, `/vi/listing/${slug}`),
     openGraph: {
       title: displayTitle,
       description,

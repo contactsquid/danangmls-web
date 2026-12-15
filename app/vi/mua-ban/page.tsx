@@ -1,4 +1,5 @@
 import { getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { SALE_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -25,14 +26,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Mua bán nhà đất Đà Nẵng: nhà phố, căn hộ, đất nền',
   description: 'Mua bán nhà đất Đà Nẵng và Hội An: nhà phố, căn hộ, biệt thự, đất nền. Tin đăng cập nhật mỗi ngày từ môi giới bất động sản địa phương.',
-  alternates: {
-    canonical: 'https://danangmls.com/vi/mua-ban',
-    languages: {
-      en: 'https://danangmls.com/for-sale',
-      vi: 'https://danangmls.com/vi/mua-ban',
-      'x-default': 'https://danangmls.com/for-sale',
-    },
-  },
+  alternates: fullAlternates('/vi/mua-ban', '/for-sale', '/vi/mua-ban'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'vi_VN',

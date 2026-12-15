@@ -1,4 +1,5 @@
 import { getListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { RENT_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -27,14 +28,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Houses for Rent in Da Nang, Vietnam — Furnished Rentals',
   description: 'Find houses, apartments, and villas for rent in Da Nang and Hoi An, Vietnam. Browse hundreds of rental listings updated daily from local agents.',
-  alternates: {
-    canonical: 'https://danangmls.com/for-rent',
-    languages: {
-      en: 'https://danangmls.com/for-rent',
-      vi: 'https://danangmls.com/vi/thue',
-      'x-default': 'https://danangmls.com/for-rent',
-    },
-  },
+  alternates: fullAlternates('/for-rent', '/for-rent', '/vi/thue'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     title: 'Apartments & Houses for Rent in Da Nang, Vietnam',

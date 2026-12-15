@@ -1,4 +1,5 @@
 import { getListings, getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import HomeHero from '@/components/HomeHero';
 import HomeMap from '@/components/HomeMap';
 import { forMap } from '@/lib/homeMap';
@@ -17,15 +18,8 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Недвижимость в Дананге — база объявлений',
-  description: 'DanangMLS — самый аккуратный список жилья в аренду и на продажу в Дананге и Хойане, Вьетнам. Объявления от местных агентов, обновляются ежедневно, доступны на английском, вьетнамском, корейском и русском.',
-  alternates: {
-    canonical: 'https://danangmls.com/ru',
-    languages: {
-      en: 'https://danangmls.com',
-      ru: 'https://danangmls.com/ru',
-      'x-default': 'https://danangmls.com',
-    },
-  },
+  description: 'DanangMLS — самый аккуратный список жилья в аренду и на продажу в Дананге и Хойане, Вьетнам. Объявления от местных агентов, обновляются ежедневно, доступны на английском, вьетнамском, корейском, русском и китайском.',
+  alternates: fullAlternates('/ru', '/', '/vi'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'ru_RU',

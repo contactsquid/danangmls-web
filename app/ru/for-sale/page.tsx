@@ -1,4 +1,5 @@
 import { getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { SALE_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -25,14 +26,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: 'Недвижимость на продажу в Дананге',
   description: 'Дома, квартиры, виллы и участки на продажу в Дананге и Хойане. Обновляется ежедневно.',
-  alternates: {
-    canonical: 'https://danangmls.com/ru/for-sale',
-    languages: {
-      en: 'https://danangmls.com/for-sale',
-      ru: 'https://danangmls.com/ru/for-sale',
-      'x-default': 'https://danangmls.com/for-sale',
-    },
-  },
+  alternates: fullAlternates('/ru/for-sale', '/for-sale', '/vi/mua-ban'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'ru_RU',

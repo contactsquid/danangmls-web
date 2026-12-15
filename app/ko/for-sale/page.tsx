@@ -1,4 +1,5 @@
 import { getForSaleListings } from '@/lib/sheets';
+import { fullAlternates } from '@/lib/zhAlternates';
 import { searchDistricts } from '@/lib/searchDistricts';
 import { SALE_TYPES } from '@/lib/propertyTypes';
 import { toGridListings } from '@/lib/gridListing';
@@ -25,14 +26,7 @@ export const dynamic = 'force-dynamic';
 const metadata: Metadata = {
   title: '다낭 부동산 매매',
   description: '베트남 다낭과 호이안의 주택, 아파트, 빌라, 토지 매매 매물. 매일 업데이트됩니다.',
-  alternates: {
-    canonical: 'https://danangmls.com/ko/for-sale',
-    languages: {
-      en: 'https://danangmls.com/for-sale',
-      ko: 'https://danangmls.com/ko/for-sale',
-      'x-default': 'https://danangmls.com/for-sale',
-    },
-  },
+  alternates: fullAlternates('/ko/for-sale', '/for-sale', '/vi/mua-ban'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'ko_KR',

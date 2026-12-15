@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import AgentsDirectoryView from '@/components/AgentsDirectoryView';
 import { getAgentProfiles, getAgentListingCounts } from '@/lib/agents';
 import { agentsItemListLd } from '@/lib/schema';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { agentAlternates } from '@/lib/agentCopy';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +11,7 @@ export const metadata: Metadata = {
   title: '越南岘港房产中介',
   description:
     '在岘港和会安发布住宅、公寓、别墅出租和出售房源的本地房产中介。在DanangMLS查看每位中介的在线房源。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates('/zh/agents', '/agents'),
+  alternates: { canonical: 'https://danangmls.com/zh/agents', ...agentAlternates('directory') },
   openGraph: ZH_OPEN_GRAPH,
 };
 

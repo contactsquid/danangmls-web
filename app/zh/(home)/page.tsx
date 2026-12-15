@@ -19,8 +19,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: '岘港房产：租房买房房源平台',
   description: 'DanangMLS汇总越南岘港和会安的出租、出售房源，公寓、住宅、别墅、土地一站查看。本地中介房源每天更新，价格以越南盾显示并附人民币参考价。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates('/zh', '/'),
+  alternates: zhAlternates('/zh', '/', '/vi'),
   openGraph: {
     images: OG_DEFAULT_IMAGES,
     locale: 'zh_CN',

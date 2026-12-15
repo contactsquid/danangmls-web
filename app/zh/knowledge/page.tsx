@@ -1,14 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
-import { FOOTER_PAGES } from '@/lib/footerPages';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { footerAlternates } from '@/lib/footerPages';
 
 export const metadata: Metadata = {
   title: 'DanangMLS：基本信息与常见问题',
   description:
     '关于DanangMLS、在越南岘港和会安租房买房，以及中介平台的基本信息和常见问题。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates(FOOTER_PAGES.knowledge.zh, FOOTER_PAGES.knowledge.en),
+  alternates: footerAlternates('knowledge', 'zh'),
   openGraph: ZH_OPEN_GRAPH,
 };
 

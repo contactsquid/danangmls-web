@@ -161,7 +161,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
               vi: 'Tin đăng này không còn hiệu lực',
               ko: '이 매물은 더 이상 제공되지 않습니다',
               ru: 'Это объявление больше не актуально',
-              zh: '该房源已失效',
+              zh: '该房源已下架',
             }, lang)}
           </p>
           <p className="leading-relaxed">

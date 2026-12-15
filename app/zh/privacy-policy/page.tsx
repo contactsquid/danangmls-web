@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { zhAlternates, ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
-import { FOOTER_PAGES } from '@/lib/footerPages';
+import { ZH_OPEN_GRAPH } from '@/lib/zhAlternates';
+import { footerAlternates } from '@/lib/footerPages';
 
 // Chinese translation of app/privacy-policy/page.tsx (rewritten 2026-10-20 for Nghị định 13/2023/NĐ-CP).
 // Keep it in step with the English text, which governs.
@@ -8,8 +8,7 @@ import { FOOTER_PAGES } from '@/lib/footerPages';
 export const metadata: Metadata = {
   title: '隐私政策',
   description: 'DanangMLS如何收集、使用和保护个人数据，包括中介账户。',
-  // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-  alternates: zhAlternates(FOOTER_PAGES.privacy.zh, FOOTER_PAGES.privacy.en),
+  alternates: footerAlternates('privacy', 'zh'),
   openGraph: ZH_OPEN_GRAPH,
 };
 

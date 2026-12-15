@@ -15,7 +15,7 @@ export default function KoAboutPage() {
         <p className="text-slate-600 leading-relaxed mb-4">
           DanangMLS는 <strong>베트남 다낭과 호이안</strong>의 부동산 매물 정보 서비스(MLS)입니다.
           임대 및 매매 주택, 아파트, 빌라, 토지를 깔끔하게 검색할 수 있도록 한곳에 모았으며,
-          영어, 베트남어, 한국어, 러시아어로 제공됩니다.
+          영어, 베트남어, 한국어, 러시아어, 중국어로 제공됩니다.
         </p>
         <p className="text-slate-600 leading-relaxed mb-4">
           매물은 현지 중개인과 집주인으로부터 수집되어 매일 업데이트되므로, 현재 시장에 나와 있는 매물을

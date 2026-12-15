@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import AgentProfileView from '@/components/AgentProfileView';
 import { getAgentProfile, getAgentListings, isThinProfile, type AgentProfile } from '@/lib/agents';
 import { agentProfileLd } from '@/lib/schema';
-import { zhAlternates } from '@/lib/zhAlternates';
+import { agentAlternates } from '@/lib/agentCopy';
 import { socialImages } from '@/lib/ogImage';
 
 export const dynamic = 'force-dynamic';
@@ -37,8 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: metaDescription(profile, listings.length),
-    // Hidden until launch: en + x-default only (lib/zhAlternates.ts).
-    alternates: zhAlternates(canonical, `/agent/${profile.slug}`),
+    alternates: { canonical, ...agentAlternates('profile', profile.slug) },
     // Same thin-content rule as the English page — a bare profile should not be
     // indexed in every language.
     robots: isThinProfile(profile, listings) ? { index: false, follow: true } : undefined,
