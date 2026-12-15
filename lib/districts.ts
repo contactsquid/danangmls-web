@@ -7,6 +7,8 @@ export interface DistrictInfo {
   // geo data stays readable. Optional so a new district cannot break the build.
   koName?:        string;
   koDescription?: string;
+  zhName?:        string;
+  zhDescription?: string;
   ruName?:        string;
   ruDescription?: string;
   // OpenStreetMap embed bbox: west, south, east, north
@@ -132,6 +134,18 @@ const KO_COPY: Record<string, { name: string; description: string }> = {
   'Hoa Vang': { name: '호아방', description: `호아방은 면적 기준 다낭에서 가장 큰 지역으로, 도시 서쪽의 농촌·산악 지대이며 바나힐과 눈 탄 타이 온천, 넓은 농지가 자리합니다. 해안의 번잡함에서 벗어나 넓은 토지와 주말 별장, 리조트형 부동산을 찾는 사람들에게 적합하며, 다낭 도심에서 경치 좋은 길로 30~45분 거리입니다.` },
 };
 
+// Simplified Chinese district copy (native, same facts as the English blurbs).
+const ZH_COPY: Record<string, { name: string; description: string }> = {
+  'Hai Chau': { name: '海洲', description: `海洲是岘港的市中心，也是全市的商务和文化中心。龙桥、Lotte Mart、韩江市场和热闹的江边步道都在这里，银行、餐厅、医院和国际学校步行就能到。在海洲置业，就是住进岘港最有城市气息的地段。` },
+  'Son Tra': { name: '山茶', description: `山茶位于岘港市中心东北侧的风景半岛，被洁净的海滩和山茶自然保护区环绕。美溪海滩北段、Hiyori Garden 商场，以及越来越多的餐厅和咖啡馆，吸引了不少外国人和职场人士。从这里去市区只要几分钟，却能享受海景、海风和悠闲的海滨氛围。` },
+  'Ngu Hanh Son': { name: '五行山', description: `五行山因大理石山（五行山）景区而闻名，沿美溪海滩南段分布，是岘港发展最快的居住区之一。美安、和海、安尚，以及高端的 FPT City 开发区，深受想要靠近海滩、设施现代又街道安静的外国居民欢迎。区内有 FPT 大学和多所国际学校，也很适合带孩子的家庭居住。` },
+  'Thanh Khe': { name: '清溪', description: `清溪紧邻海洲以西，是人口密集的居住区，沿岘港西侧海湾展开。当地市场、实惠的生活成本和便捷的市区交通，吸引了不少想像本地人一样生活的家庭和长住者。区内毗邻岘港国际机场，去城里各处都很方便。` },
+  'Lien Chieu': { name: '莲沼', description: `莲沼位于岘港西北部，夹在山海之间，是工业和高校集中的区域。这里有岘港理工大学和大型工业园区，沿海一带也在不断出现新的住宅。房价属于全市较实惠的一档，深受学生、刚参加工作的年轻人以及想在大自然旁边找高性价比房源的人欢迎。` },
+  'Cam Le': { name: '锦丽', description: `锦丽是岘港南部的内陆区，连接市中心与周边乡村地带。韩江边的和春新区投入可观，宽敞的别墅和联排房价格有竞争力。沿江而建，景色宜人，去市中心、五行山和大理石山景区也很方便。` },
+  'Hoi An': { name: '会安', description: `会安距岘港以南约 30 公里，是联合国教科文组织世界文化遗产城市，以保存完好的古城、点着灯笼的街巷和活跃的外国人社区闻名。从安邦海滩、古岱海滩到乡间稻田，周边既有精品别墅，也有现代公寓。历史韵味、独特氛围和国际化配套，让它成为越南最受欢迎的居住地之一。` },
+  'Hoa Vang': { name: '和荣', description: `和荣是岘港面积最大的区，位于城市西部，是以乡村和山地为主的地带，巴拿山、神财山温泉和大片农田都在这里。想要大块土地、周末度假屋或度假村式房产的买家，可以到这里避开海边的拥挤，开车去岘港市中心也只要 30 到 45 分钟，沿途风景优美。` },
+};
+
 const RU_COPY: Record<string, { name: string; description: string }> = {
   'Hai Chau': { name: 'Хайчау', description: `Хайчау — сердце Дананга, центральный деловой и культурный район города. Здесь находятся знаменитый Мост Дракона, Lotte Mart, рынок Хан и оживлённая набережная, а до банков, ресторанов, больниц и международных школ можно дойти пешком. Недвижимость здесь даёт максимально городской образ жизни в центре Дананга.` },
   'Son Tra': { name: 'Шонча', description: `Район Шонча занимает живописный полуостров к северо-востоку от центра Дананга, между чистыми пляжами и заповедником Шонча. Северная часть пляжа Ми Кхе, торговый центр Hiyori Garden и растущее число ресторанов и кафе сделали его любимым местом иностранцев и специалистов. Здесь вас ждут вид на океан, морской бриз и спокойная прибрежная атмосфера в нескольких минутах от города.` },
@@ -146,7 +160,9 @@ const RU_COPY: Record<string, { name: string; description: string }> = {
 for (const [key, info] of Object.entries(DISTRICTS)) {
   const ko = KO_COPY[key];
   const ru = RU_COPY[key];
+  const zh = ZH_COPY[key];
   if (ko) { info.koName = ko.name; info.koDescription = ko.description; }
+  if (zh) { info.zhName = zh.name; info.zhDescription = zh.description; }
   if (ru) { info.ruName = ru.name; info.ruDescription = ru.description; }
 }
 
@@ -154,6 +170,7 @@ for (const [key, info] of Object.entries(DISTRICTS)) {
 export function districtCopy(info: DistrictInfo, lang: string): { name: string; description: string } {
   if (lang === 'vi') return { name: info.viName, description: info.viDescription };
   if (lang === 'ko' && info.koName) return { name: info.koName, description: info.koDescription! };
+  if (lang === 'zh' && info.zhName) return { name: info.zhName, description: info.zhDescription! };
   if (lang === 'ru' && info.ruName) return { name: info.ruName, description: info.ruDescription! };
   return { name: info.name, description: info.description };
 }

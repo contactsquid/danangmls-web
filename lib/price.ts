@@ -5,6 +5,8 @@ export const VND_RATE = 26300;
 // these periodically — a stale rate shows a wrong number, not an error.
 export const KRW_RATE = 1339;
 export const RUB_RATE = 85;
+// Fetched 2026-12-15.
+export const CNY_RATE = 6.7;
 
 export const VI_TYPES: Record<string, string> = {
   // Sentence case: these sit mid-sentence in titles ("Cho thuê căn hộ 3 phòng ngủ…").
@@ -21,6 +23,14 @@ export const KO_TYPES: Record<string, string> = {
   'Land':       '토지',
   'Villa':      '빌라',
   'Commercial': '상가',
+};
+
+export const ZH_TYPES: Record<string, string> = {
+  'Apartment':  '公寓',
+  'House':      '住宅',
+  'Villa':      '别墅',
+  'Land':       '土地',
+  'Commercial': '商铺',
 };
 
 export const RU_TYPES: Record<string, string> = {
@@ -55,6 +65,17 @@ export const KO_DISTRICTS: Record<string, string> = {
   'Hoa Vang':     '호아방',
 };
 
+export const ZH_DISTRICTS: Record<string, string> = {
+  'Hai Chau':     '海洲',
+  'Thanh Khe':    '清溪',
+  'Son Tra':      '山茶',
+  'Ngu Hanh Son': '五行山',
+  'Lien Chieu':   '莲沼',
+  'Cam Le':       '锦丽',
+  'Hoi An':       '会安',
+  'Hoa Vang':     '和荣',
+};
+
 export const RU_DISTRICTS: Record<string, string> = {
   'Hai Chau':     'Хайчау',
   'Thanh Khe':    'Тханькхе',
@@ -70,6 +91,7 @@ export function localizeType(type: string, lang: string): string {
   const map = lang === 'vi' ? VI_TYPES
             : lang === 'ko' ? KO_TYPES
             : lang === 'ru' ? RU_TYPES
+            : lang === 'zh' ? ZH_TYPES
             : null;
   return map ? (map[type] ?? type) : type;
 }
@@ -78,6 +100,7 @@ export function localizeDistrict(district: string, lang: string): string {
   const map = lang === 'vi' ? VI_DISTRICTS
             : lang === 'ko' ? KO_DISTRICTS
             : lang === 'ru' ? RU_DISTRICTS
+            : lang === 'zh' ? ZH_DISTRICTS
             : null;
   if (!map) return district;
   // Try exact match first, then case-insensitive
@@ -267,6 +290,12 @@ function krwFormat(krw: number): string {
   return `${Math.round(krw).toLocaleString('ko-KR')}원`;
 }
 
+// Chinese reads yuan in 万 (10k): ¥80.4万 / ¥3,350. No space before the unit.
+export function cnyFormat(cny: number): string {
+  if (cny >= 10_000) return `¥${Math.round(cny / 1000) / 10}万`;
+  return `¥${(Math.round(cny / 10) * 10).toLocaleString('en-US')}`;
+}
+
 function rubFormat(rub: number): string {
   if (rub >= 1_000_000) {
     const mln = rub / 1_000_000;
@@ -280,6 +309,7 @@ function rubFormat(rub: number): string {
 }
 
 function koSuffix(rest: string): string { return /month/i.test(rest) ? '/월' : ''; }
+function zhSuffix(rest: string): string { return /month/i.test(rest) ? '/月' : ''; }
 function ruSuffix(rest: string): string { return /month/i.test(rest) ? '/мес.' : ''; }
 
 /** Rewrites a "$500/month" or "$262,000 for sale" price into the page language's
@@ -289,6 +319,7 @@ export function convertPrice(price: string, lang: string): string {
   const cfg = lang === 'vi' ? { rate: VND_RATE, fmt: vndFormat, sfx: viSuffix }
             : lang === 'ko' ? { rate: KRW_RATE, fmt: krwFormat, sfx: koSuffix }
             : lang === 'ru' ? { rate: RUB_RATE, fmt: rubFormat, sfx: ruSuffix }
+            : lang === 'zh' ? { rate: CNY_RATE, fmt: cnyFormat, sfx: zhSuffix }
             : null;
   if (!cfg) return price;
 

@@ -2,7 +2,7 @@
 // the main price is always in dong, with a smaller reference price beside it (USD for en/vi,
 // won for ko, rubles for ru). Listings store USD strings like "$500/month" or "$760-$950/month";
 // everything here is converted from that. Keep the rates in step with ./price.
-import { VND_RATE, KRW_RATE, RUB_RATE, priceLow } from './price';
+import { VND_RATE, KRW_RATE, RUB_RATE, CNY_RATE, cnyFormat, priceLow } from './price';
 import type { Lang } from './translations';
 
 const NBSP = ' ';
@@ -18,6 +18,14 @@ function koAmount(n: number): string {
   return parts.length ? parts.join(' ') : '0';
 }
 
+/** Chinese reading of a dong amount in 万 (10k) and 亿 (100M), no space or comma: 1300万 / 52亿 / 5.26亿. */
+function zhAmount(vnd: number, rent: boolean): string {
+  if (rent) return `${Math.round(vnd / 500000) * 50}万`;
+  if (vnd >= 1e9) return `${Math.round(vnd / 1e8)}亿`;
+  if (vnd >= 1e8) return `${Math.round(vnd / 1e6) / 100}亿`;
+  return `${Math.round(vnd / 1e4)}万`;
+}
+
 /** Main price in dong: en "13 million", vi "12,5 triệu", ko "1,000만 동/월", ru "10 млн донгов/мес.". */
 function mainFromUsd(usd: number, rent: boolean, lang: Lang): string {
   const vnd = usd * VND_RATE;
@@ -29,6 +37,7 @@ function mainFromUsd(usd: number, rent: boolean, lang: Lang): string {
     const rounded = big ? Math.round(vnd / 1e8) * 1e8 : rent ? Math.round(vnd / 500000) * 500000 : Math.round(vnd / 1e6) * 1e6;
     return `${koAmount(rounded)} 동${rent ? '/월' : ''}`;
   }
+  if (lang === 'zh') return `${zhAmount(vnd, rent)}越南盾${rent ? '/月' : ''}`;
   if (lang === 'ru') return `${commaDec(big ? b : m)}${NBSP}${big ? 'млрд' : 'млн'}${NBSP}донгов${rent ? '/мес.' : ''}`;
   if (big) return lang === 'vi' ? `${commaDec(b)} tỷ` : `${b} billion`;
   return lang === 'vi' ? `${commaDec(m)} triệu` : `${m} million`;
@@ -49,6 +58,7 @@ function ruRub(rub: number): string {
 /** Reference price beside the dong one: USD for en/vi, won for ko, rubles for ru. */
 function refFromUsd(usd: number, rent: boolean, lang: Lang): string {
   if (lang === 'ko') return `약 ${koWon(usd * KRW_RATE)}${rent ? '/월' : ''}`;
+  if (lang === 'zh') return `≈ ${cnyFormat(usd * CNY_RATE)}${rent ? '/月' : ''}`;
   if (lang === 'ru') return `≈ ${ruRub(usd * RUB_RATE)}${rent ? '/мес.' : ''}`;
   return '$' + Math.round(usd).toLocaleString('en-US') + (rent ? '/mo' : '');
 }
@@ -74,6 +84,10 @@ export function mainPrice(price: string | undefined, forSale: boolean, lang: Lan
   if (!a.length) return null;
   const rent = !forSale;
   const parts = a.map(n => mainFromUsd(n, rent, lang));
+  if (lang === 'zh' && parts.length === 2 && parts[0] !== parts[1]) {
+    // "1000万–1250万越南盾/月": the 越南盾 (and /月) tail appears once, after the second amount.
+    return `${parts[0].slice(0, parts[0].indexOf('越南盾'))}–${parts[1]}`;
+  }
   return parts.length === 2 && parts[0] !== parts[1] ? joinRange(parts[0], parts[1]) : parts[0];
 }
 
@@ -85,6 +99,7 @@ export function refPrice(price: string | undefined, forSale: boolean, lang: Lang
   const parts = a.map(n => refFromUsd(n, rent, lang));
   if (parts.length === 2 && parts[0] !== parts[1]) {
     // "$760 - $950/mo": keep the suffix once.
+    if (lang === 'zh') return `${parts[0].replace(/\/月$/, '')}–${parts[1].replace(/^≈ /, '')}`;
     const sfx = rent ? (lang === 'ko' ? '/월' : lang === 'ru' ? '/мес.' : '/mo') : '';
     return parts.map(p => (sfx && p.endsWith(sfx) ? p.slice(0, -sfx.length) : p)).join(' – ') + sfx;
   }
@@ -102,6 +117,7 @@ export function pinPrice(price: string | undefined, lang: Lang): string | null {
   const usd = priceLow(price || '');
   if (!(usd > 0)) return null;
   const vnd = usd * VND_RATE;
+  // zh keeps the compact en/ko form (17 M / 6.9 B), like ko.
   if (lang === 'vi') return vnd >= 1e9 ? `${compact(vnd / 1e9, true)} tỷ` : `${compact(vnd / 1e6, true)} tr`;
   return vnd >= 1e9 ? `${compact(vnd / 1e9)} B` : `${compact(vnd / 1e6)} M`;
 }
