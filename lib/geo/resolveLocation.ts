@@ -3,7 +3,7 @@ import { ALIASES, detectNeighborhood, NEIGHBORHOODS } from '../neighborhoods';
 import { hasDistrict, inWater, wardAt } from './areas';
 import { streetArea } from './gazetteer';
 import { extractStreets, isNearMention, normalizeName } from './streets';
-import { MAP_LANDMARKS } from './placement';
+import { activeLandmarks } from './placement';
 import { earliestNamed } from './landmarkMatch';
 import { geoLadderOn } from './ladderSwitch';
 import COORDS from './coords.json';
@@ -27,7 +27,7 @@ function fromWardKey(key: string): { district: string; neighborhood: string } {
 /** The non-"near", non-"view of" building (hand-pinned landmark or popular building) named EARLIEST in the text. */
 function buildingPoint(hay: string, landmarksOnly = false): { at: LatLng; spreadM: number } | null {
   const candidates: { pattern: RegExp; at: LatLng; spreadM: number }[] = [
-    ...MAP_LANDMARKS.filter(m => !m.near),
+    ...activeLandmarks().filter(m => !m.near),
     ...(landmarksOnly ? [] : POPULAR_BUILDINGS.filter(b => BUILDING_COORDS[b.name]).map(b => ({ pattern: b.pattern, at: BUILDING_COORDS[b.name], spreadM: 30 }))),
   ];
   return earliestNamed(hay, candidates, c => !!wardAt(c.at));
@@ -65,8 +65,9 @@ export function resolveLocation(l: { title: string; text: string; district: stri
   // radius may be the exact unit inside the compound, so it is kept.
   if (geoLadderOn()) {
     const lm = buildingPoint(hay, true);
-    const pinNear = !!l.mapPoint && !!lm && distanceM(l.mapPoint, lm.at) <= lm.spreadM + 200;
-    if (lm && !(l.mapPoint && !inWater(l.mapPoint) && wardAt(l.mapPoint) && pinNear)) {
+    const pin: LatLng | null = l.mapPoint ? [Math.round(l.mapPoint[0] * 1e5) / 1e5, Math.round(l.mapPoint[1] * 1e5) / 1e5] : null;
+    const pinNear = !!pin && !!lm && distanceM(pin, lm.at) <= lm.spreadM + 200;
+    if (lm && !(pin && !inWater(pin) && wardAt(pin) && pinNear)) {
       return { ...withWard(fromWardKey(wardAt(lm.at)!), l), clue: 'building' };
     }
   }

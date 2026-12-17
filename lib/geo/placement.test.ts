@@ -270,3 +270,21 @@ test('GEO_LADDER=off keeps the agent pin over a confirmed building', () => {
     assert.deepEqual([p.geo[0], p.geo[1]], [16.04522, 108.22225]);
   } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
 });
+
+test('a "view of" / "near" mention of a confirmed building never moves the pin out of the listing district', () => {
+  const a = placeListing({ ...base, district: 'Son Tra', text: 'Apartment in Son Tra with views of Hai Van Bay' }, coords);
+  assert.ok(a && pointAllowed([a.geo[0], a.geo[1]], 'Son Tra'));
+  assert.notEqual(a!.geoArea, 'Lien Chieu|hoa hiep bac');
+  const b = placeListing({ ...base, district: 'Hai Chau', text: 'House near Sun Symphony' }, coords);
+  assert.ok(b && pointAllowed([b.geo[0], b.geo[1]], 'Hai Chau'));
+});
+test('GEO_LADDER=off ignores the confirmed-building landmarks entirely', () => {
+  const prev = process.env.GEO_LADDER;
+  try {
+    process.env.GEO_LADDER = 'off';
+    const p = placeListing({ ...base, district: 'Ngu Hanh Son', text: 'Apartment in Masteri' }, coords)!;
+    assert.notEqual(p.geoLabel, 'Masteri Rivera');
+    assert.notEqual(p.geoArea, 'Hai Chau|hoa cuong nam');
+    assert.ok(pointAllowed([p.geo[0], p.geo[1]], 'Ngu Hanh Son'));
+  } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
+});
