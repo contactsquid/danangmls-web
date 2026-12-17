@@ -57,3 +57,8 @@ test('isNearMention looks at the 40 chars before the index', () => {
   assert.equal(isNearMention('House on Ho Nghinh Street', 'House on '.length), false);
   assert.equal(isNearMention('500m from Vo Nguyen Giap Street', 9), true);
 });
+
+test('isNearMention accepts "min" distance phrases', () => {
+  assert.equal(isNearMention('5 min to the beach', '5 min to the '.length), true);
+  assert.equal(isNearMention('10 mins from Han Market', '10 mins from '.length), true);
+});

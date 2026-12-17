@@ -26,15 +26,10 @@ function clean(raw: string): string | null {
   return tokens.join(' ');
 }
 
-/** First street name mentioned in a listing's text, or null. */
+/** First street name mentioned in a listing's text (by position), or null. */
 export function extractStreet(text: string): { name: string; key: string } | null {
-  for (const re of [EN, VI]) {
-    for (const m of text.matchAll(re)) {
-      const name = clean(m[1]);
-      if (name) return { name, key: normalizeName(name) };
-    }
-  }
-  return null;
+  const first = extractStreets(text)[0];
+  return first ? { name: first.name, key: first.key } : null;
 }
 
 /** Every street mentioned, in order of position; index = start of the street name. */
@@ -53,7 +48,7 @@ export function extractStreets(text: string): { name: string; key: string; index
 }
 
 /** Words that mark the next place as nearby rather than the property's own address. */
-export const NEAR_BEFORE = /(?:near|close to|next to|opposite|across from|behind|within|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|\d+\s*(?:m|km|meters?|minutes?)\s*(?:from|to)|gần|cạnh|đối diện)\s*(?:the\s+)?$/i;
+export const NEAR_BEFORE = /(?:near|close to|next to|opposite|across from|behind|within|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|\d+\s*(?:m|km|meters?|min(?:ute)?s?)\s*(?:from|to)|gần|cạnh|đối diện)\s*(?:the\s+)?$/i;
 // Same phrases with diacritics folded, for text already run through normalizeName.
 const NEAR_BEFORE_FOLDED = /(?<![a-z])(?:gan|canh|doi dien)\s*$/;
 

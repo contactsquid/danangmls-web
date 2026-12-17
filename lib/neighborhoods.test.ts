@@ -20,3 +20,7 @@ test('skipNear ignores a ward that is only mentioned as nearby', () => {
   assert.equal(detectNeighborhood(t, '', 'Ngu Hanh Son'), 'My An');
   assert.equal(detectNeighborhood(t, '', 'Ngu Hanh Son', { skipNear: true }), 'Khue My');
 });
+
+test('skipNear also ignores Vietnamese "gần <ward>"', () => {
+  assert.equal(detectNeighborhood('Studio gần Mỹ An, in Khue My', '', 'Ngu Hanh Son', { skipNear: true }), 'Khue My');
+});
