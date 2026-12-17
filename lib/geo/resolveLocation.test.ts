@@ -1,0 +1,62 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveLocation, geoLadderOn } from './resolveLocation';
+import { streetArea } from './gazetteer';
+
+const MK1 = streetArea('my khe 1')!;
+const MK1_WARD = 'Phuoc My';
+
+test('street clue beats the AI district (the 1sjatf post)', () => {
+  const r = resolveLocation({
+    title: 'Modern Penthouse with Large Balcony Near My Khe Beach',
+    text: 'This brand-new penthouse apartment on My Khe 1 Street offers 55 sqm ... Located just 500 meters from My Khe Beach',
+    district: 'Ngu Hanh Son',
+  });
+  assert.equal(MK1.district, 'Son Tra');
+  assert.deepEqual(r, { district: 'Son Tra', neighborhood: MK1_WARD, clue: 'street' });
+});
+
+test('a street that is only "near" is ignored', () => {
+  const r = resolveLocation({ title: 'House', text: 'House near My Khe 1 Street, in Khue My', district: 'Ngu Hanh Son' });
+  assert.deepEqual(r, { district: 'Ngu Hanh Son', neighborhood: 'Khue My', clue: 'ward' });
+});
+
+test('Vietnamese-only street mention', () => {
+  const r = resolveLocation({ title: 'Cho thue', text: 'Căn hộ đường Mỹ Khê 1', district: 'Hai Chau' });
+  assert.equal(r.district, 'Son Tra');
+});
+
+test('Not Provided district is fixed by a street', () => {
+  const r = resolveLocation({ title: 'Penthouse', text: 'Penthouse on My Khe 1 Street', district: 'Not Provided' });
+  assert.equal(r.district, 'Son Tra');
+});
+
+test('building beats street', () => {
+  const r = resolveLocation({ title: 'Flat', text: 'Apartment in Newtown Diamond on Hoang Sa Street', district: 'Son Tra' });
+  assert.equal(r.district, 'Ngu Hanh Son');
+  assert.equal(r.clue, 'building');
+});
+
+test('map pin beats everything', () => {
+  const r = resolveLocation({ title: 'Flat', text: 'on My Khe 1 Street', district: 'Hai Chau', mapPoint: [15.98031, 108.27581] });
+  assert.equal(r.district, 'Ngu Hanh Son');
+  assert.equal(r.clue, 'pin');
+});
+
+test('nothing usable falls back to the AI district', () => {
+  assert.deepEqual(resolveLocation({ title: 'Flat', text: 'Nice apartment', district: 'Hai Chau' }),
+    { district: 'Hai Chau', neighborhood: '', clue: 'ai' });
+});
+
+test('a ward mentioned outside the decided district is ignored', () => {
+  const r = resolveLocation({ title: 'Flat', text: 'on My Khe 1 Street, 5 minutes to My An', district: 'Ngu Hanh Son' });
+  assert.equal(r.district, 'Son Tra');
+  assert.notEqual(r.neighborhood, 'My An');
+});
+
+test('geoLadderOn follows GEO_LADDER', () => {
+  const old = process.env.GEO_LADDER;
+  process.env.GEO_LADDER = 'off'; assert.equal(geoLadderOn(), false);
+  delete process.env.GEO_LADDER; assert.equal(geoLadderOn(), true);
+  if (old !== undefined) process.env.GEO_LADDER = old;
+});

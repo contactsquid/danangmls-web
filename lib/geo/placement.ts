@@ -32,7 +32,7 @@ const SPREAD_M = { building: 30, nearBuilding: 300, street: 150, ward: 350, dist
 // Coordinates are OpenStreetMap features whose name/address matched — don't add a
 // place without that check: fuzzy geocoding put "Sam Towers" on Meridian Towers.
 // `address`: the street address to SHOW (building records); only set from an address Blake gave.
-const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM: number; near?: boolean; address?: string; trustOverDistrict?: boolean }[] = [
+export const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM: number; near?: boolean; address?: string; trustOverDistrict?: boolean }[] = [
   // Fusion Resort & Villas, Trường Sa, Ngũ Hành Sơn. Fusion Suites is a different hotel on Vo Nguyen Giap.
   { name: 'Fusion Resort & Villas', pattern: /\bfusion\b(?!\s+suites?)/i, at: [15.97242, 108.28229], spreadM: 150 },
   // Premier Village Resort, 99 Võ Nguyên Giáp (villas for rent inside it).

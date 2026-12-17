@@ -5,6 +5,7 @@ import { detectNeighborhood } from './neighborhoods';
 import { extractPriceFromText } from './price';
 import { normalizeVnPhone } from './agentContact';
 import { placeListing } from './geo/placement';
+import { resolveLocation, geoLadderOn } from './geo/resolveLocation';
 import { stripPromptEcho } from './promptEcho';
 import { stripAgentPhones } from './agentPhones';
 import { canonicalType, RENT_TYPES, SALE_TYPES } from './propertyTypes';
@@ -339,7 +340,14 @@ function parseRows(rows: string[][]): Listing[] {
       listing.ko_text = stripAgentPhones(stripPromptEcho(listing.ko_text));
       listing.ru_text = stripAgentPhones(stripPromptEcho(listing.ru_text));
       listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
-      Object.assign(listing, placeListing({ ...listing, mapPoint: parseMapCoords(col(r, R.MAP_COORDS)) }) ?? {});
+      const mapPoint = parseMapCoords(col(r, R.MAP_COORDS));
+      // The strongest clue (pin, building, street, ward) decides district and ward; the sheet's AI district is the last resort.
+      if (geoLadderOn()) {
+        const at = resolveLocation({ title, text: listing.text, district: listing.district, mapPoint });
+        listing.district = at.district;
+        listing.neighborhood = at.neighborhood;
+      }
+      Object.assign(listing, placeListing({ ...listing, mapPoint }) ?? {});
       warnIfBadData(listing, 'Sheet1/Rentals');
       return listing;
     })
@@ -451,7 +459,14 @@ async function parseForSale(): Promise<Listing[]> {
       listing.ko_text = stripAgentPhones(stripPromptEcho(listing.ko_text));
       listing.ru_text = stripAgentPhones(stripPromptEcho(listing.ru_text));
       listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
-      Object.assign(listing, placeListing({ ...listing, mapPoint: parseMapCoords(col(r, FS.MAP_COORDS)) }) ?? {});
+      const mapPoint = parseMapCoords(col(r, FS.MAP_COORDS));
+      // The strongest clue (pin, building, street, ward) decides district and ward; the sheet's AI district is the last resort.
+      if (geoLadderOn()) {
+        const at = resolveLocation({ title, text: listing.text, district: listing.district, mapPoint });
+        listing.district = at.district;
+        listing.neighborhood = at.neighborhood;
+      }
+      Object.assign(listing, placeListing({ ...listing, mapPoint }) ?? {});
       warnIfBadData(listing, 'For Sale');
       return listing;
     })
