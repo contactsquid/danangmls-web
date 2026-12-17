@@ -2,6 +2,8 @@ import { POPULAR_BUILDINGS } from '../buildingDefs';
 import { extractStreet, NEAR_BEFORE } from './streets';
 import { hashSeed, mulberry32, offsetPoint, type LatLng } from './geometry';
 import { hasDistrict, inWater, pointAllowed, randomAllowedPoint, wardAt, wardKey } from './areas';
+import { coastDistanceM } from './gazetteer';
+import { geoLadderOn } from './ladderSwitch';
 import COORDS from './coords.json';
 
 export const PRECISION = { building: 0, street: 1, ward: 2, district: 3, nearBuilding: 4 } as const;
@@ -138,6 +140,33 @@ function anchors(coords: GeoCoords, district: string, ward: string | null): LatL
   return found;
 }
 
+const BEACH_PLACE = '(?:the\\s+)?(?:beach|sea|ocean|my\\s+khe|non\\s+nuoc|an\\s+bang|my\\s+an|bac\\s+my\\s+an|pham\\s+van\\s+dong|nguyen\\s+tat\\s+thanh\\s+beach)';
+const BEACH_RES: { re: RegExp; metres: (m: RegExpExecArray) => number }[] = [
+  { re: new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(km|m|meters?|metres?)\\b\\s*(?:away\\s+)?(?:from|to)\\s+${BEACH_PLACE}`, 'g'),
+    metres: m => parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) },
+  { re: /(\d+(?:[.,]\d+)?)\s*(?:minutes?|mins?)\s*(?:of\s+)?walk(?:ing)?\s*(?:to|from)\s+(?:the\s+)?(?:beach|sea)/g,
+    metres: m => parseFloat(m[1].replace(',', '.')) * 80 },
+  { re: /cach\s+bien\s+(\d+(?:[.,]\d+)?)\s*(km|m)\b/g,
+    metres: m => parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) },
+  { re: /(\d+(?:[.,]\d+)?)\s*phut\s+di\s+bo\s+(?:ra|den)\s+bien/g,
+    metres: m => parseFloat(m[1].replace(',', '.')) * 80 },
+];
+
+/** "500 m from the beach", "5 minutes walk to the beach" (80 m/min), "cách biển 300m": the stated distance to
+ *  the sea in metres, capped at 2 km; null when the text gives none. Several mentions: the smallest. */
+export function beachDistanceM(text: string): number | null {
+  const t = text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  let best: number | null = null;
+  for (const { re, metres } of BEACH_RES) {
+    re.lastIndex = 0;
+    for (let m; (m = re.exec(t)); ) {
+      const d = metres(m);
+      if (d > 0 && (best === null || d < best)) best = d;
+    }
+  }
+  return best === null ? null : Math.min(best, 2000);
+}
+
 const round5 = (n: number) => Math.round(n * 1e5) / 1e5;
 
 /** Where a listing goes on the map: the most precise location its data supports —
@@ -147,6 +176,20 @@ export function placeListing(
   l: { slug: string; district: string; neighborhood: string; title: string; text: string; mapPoint?: LatLng | null },
   coords: GeoCoords = COORDS as unknown as GeoCoords,
 ): Placement | null {
+  // "N m from the beach": street / ward / district pins must also sit within N m of the coast. If that
+  // forces a coarser rung (or none) than the same listing gets without it, the clue is dropped.
+  const maxCoastM = geoLadderOn() ? beachDistanceM(`${l.title} ${l.text}`) : null;
+  const plain = placeWith(l, coords, null);
+  if (maxCoastM === null) return plain;
+  const near = placeWith(l, coords, maxCoastM);
+  return near && plain && near.geo[2] <= plain.geo[2] ? near : plain;
+}
+
+function placeWith(
+  l: { slug: string; district: string; neighborhood: string; title: string; text: string; mapPoint?: LatLng | null },
+  coords: GeoCoords,
+  maxCoastM: number | null,
+): Placement | null {
   if (!hasDistrict(l.district)) return null;            // covers '' and 'Not Provided'
   const district = l.district;
   const ward = wardKey(district, l.neighborhood);
@@ -155,6 +198,10 @@ export function placeListing(
   const r5 = ([lat, lng]: LatLng): LatLng => [round5(lat), round5(lng)];
   const ok = (p: LatLng) => pointAllowed(r5(p), district, ward);
   const inDistrict = (p: LatLng) => pointAllowed(r5(p), district, null);
+  // The coast condition, for the street / ward / district rungs only (pins, landmarks and buildings are exact).
+  const coastOk = (p: LatLng) => maxCoastM === null || coastDistanceM(r5(p)) <= maxCoastM;
+  const okCoast = (p: LatLng) => ok(p) && coastOk(p);
+  const inDistrictCoast = (p: LatLng) => inDistrict(p) && coastOk(p);
   // randomAllowedPoint, retried until its rounded point still obeys the rule.
   const anywhere = (w: string | null, test: (p: LatLng) => boolean) => {
     for (let i = 0; i < 8; i++) { const p = randomAllowedPoint(district, w, hashSeed(`${l.slug}~${i}`)); if (p && test(p)) return p; }
@@ -166,12 +213,12 @@ export function placeListing(
     ({ geo: [round5(lat), round5(lng), p], geoLabel: label, geoArea: area });
 
   // A seeded spot around an anchor that obeys the rules; the anchor itself if none does.
-  const around = (anchor: LatLng, radiusM: number, salt = ''): LatLng | null => {
+  const around = (anchor: LatLng, radiusM: number, salt = '', test: (p: LatLng) => boolean = ok): LatLng | null => {
     for (let i = 0; i < 12; i++) {
       const p = offsetPoint(anchor, hashSeed(`${l.slug}${salt}#${i}`), radiusM);
-      if (ok(p)) return p;
+      if (test(p)) return p;
     }
-    return ok(anchor) ? anchor : null;
+    return test(anchor) ? anchor : null;
   };
 
   // The poster's own Google Maps link (resolved to "Map Coords" by resolve-map-links.js) beats every guess
@@ -206,23 +253,23 @@ export function placeListing(
   const street = extractStreet(hay);
   const streetAt = street && coords.streets[`${district}|${street.key}`];
   if (street && streetAt && ok(streetAt)) {
-    const p = around(streetAt, SPREAD_M.street);
+    const p = around(streetAt, SPREAD_M.street, '', okCoast);
     if (p) return place(p, PRECISION.street, street.name);
   }
 
   // Ward, then district: spread around where that area's listings are, else anywhere
   // allowed in it.
-  const spread = (list: LatLng[], radiusM: number): LatLng | null => {
+  const spread = (list: LatLng[], radiusM: number, test: (p: LatLng) => boolean): LatLng | null => {
     if (!list.length) return null;
     const rnd = mulberry32(seed);
     for (let i = 0; i < 6; i++) {
-      const p = around(list[Math.floor(rnd() * list.length)], radiusM, `a${i}`);
+      const p = around(list[Math.floor(rnd() * list.length)], radiusM, `a${i}`, test);
       if (p) return p;
     }
     return null;
   };
   if (ward) {
-    const p = spread(anchors(coords, district, ward), SPREAD_M.ward) ?? anywhere(ward, ok);
+    const p = spread(anchors(coords, district, ward), SPREAD_M.ward, okCoast) ?? anywhere(ward, okCoast);
     if (p) return place(p, PRECISION.ward, l.neighborhood);
   }
   // District level: the rule is just "in the district, not on water".
@@ -233,10 +280,10 @@ export function placeListing(
       const a = list[Math.floor(rnd() * list.length)];
       for (let j = 0; j < 12; j++) {
         const p = offsetPoint(a, hashSeed(`${l.slug}d${i}#${j}`), SPREAD_M.district);
-        if (inDistrict(p)) return place(p, PRECISION.district, '', '');
+        if (inDistrictCoast(p)) return place(p, PRECISION.district, '', '');
       }
     }
   }
-  const p = anywhere(null, inDistrict);
+  const p = anywhere(null, inDistrictCoast);
   return p ? place(p, PRECISION.district, '', '') : null;
 }

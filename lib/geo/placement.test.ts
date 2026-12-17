@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeListing, PRECISION, type GeoCoords } from './placement';
+import { placeListing, beachDistanceM, PRECISION, type GeoCoords } from './placement';
+import { coastDistanceM } from './gazetteer';
 import { distanceM, pointInGeometry } from './geometry';
 import { DISTRICT_BOUNDARIES } from '../districtBoundaries';
 import { inWater, pointAllowed, wardAt } from './areas';
@@ -191,4 +192,38 @@ test('a map link that is off the map (other city, sea) is ignored', () => {
   assert.notDeepEqual(hanoi?.geo?.slice(0, 2), [21.0285, 105.8542]);
   const sea = placeListing({ ...base, mapPoint: [16.05, 108.45] }, coords);
   assert.notDeepEqual(sea?.geo?.slice(0, 2), [16.05, 108.45]);
+});
+
+test('beachDistanceM parses English and Vietnamese distance clues', () => {
+  assert.equal(beachDistanceM('Located just 500 meters from My Khe Beach'), 500);
+  assert.equal(beachDistanceM('5 minutes walk to the beach'), 400);
+  assert.equal(beachDistanceM('cách biển 300m'), 300);
+  assert.equal(beachDistanceM('10 phút đi bộ ra biển'), 800);
+  assert.equal(beachDistanceM('2km to the airport'), null);
+  assert.equal(beachDistanceM('10 km from the beach'), 2000);
+});
+
+const beachCase = { slug: 'coast-1', district: 'Son Tra', neighborhood: 'Phuoc My', title: 'Flat', text: '500 meters from My Khe Beach' };
+test('"500 m from the beach" keeps a ward-level pin within 500 m of the coast', () => {
+  for (const slug of ['coast-1', 'coast-2', 'coast-3', 'coast-4']) {
+    const p = placeListing({ ...beachCase, slug })!;
+    assert.equal(p.geo[2], PRECISION.ward);
+    assert.ok(coastDistanceM([p.geo[0], p.geo[1]]) <= 500, `${slug}: ${coastDistanceM([p.geo[0], p.geo[1]])}`);
+    assert.ok(pointAllowed([p.geo[0], p.geo[1]], 'Son Tra', 'Son Tra|phuoc my'));
+  }
+});
+test('an inland ward drops the coast rule instead of failing', () => {
+  const p = placeListing({ slug: 'coast-5', district: 'Hai Chau', neighborhood: 'Thach Thang', title: 'Flat', text: '200m from the beach' })!;
+  assert.ok(p);
+  assert.equal(p.geo[2], PRECISION.ward);
+  assert.ok(pointAllowed([p.geo[0], p.geo[1]], 'Hai Chau', 'Hai Chau|thach thang'));
+});
+test('GEO_LADDER=off ignores the beach clue', () => {
+  const prev = process.env.GEO_LADDER;
+  try {
+    process.env.GEO_LADDER = 'off';
+    const off = placeListing(beachCase)!;
+    const noClue = placeListing({ ...beachCase, text: '' })!;
+    assert.deepEqual(off.geo, noClue.geo);
+  } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
 });

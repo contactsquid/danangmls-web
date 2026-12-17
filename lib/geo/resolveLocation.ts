@@ -10,8 +10,7 @@ import type { LatLng } from './geometry';
 export type Clue = 'pin' | 'building' | 'street' | 'street-district' | 'ward' | 'ai';
 export interface Resolved { district: string; neighborhood: string; clue: Clue }
 
-/** GEO_LADDER=off restores the old behavior (sheet district + first ward mentioned). */
-export function geoLadderOn(): boolean { return process.env.GEO_LADDER !== 'off'; }
+export { geoLadderOn } from './ladderSwitch';
 
 const BUILDING_COORDS = (COORDS as unknown as { buildings: Record<string, LatLng> }).buildings;
 
