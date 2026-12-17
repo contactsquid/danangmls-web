@@ -15,7 +15,8 @@ const TOKEN = String.raw`(?:\p{Lu}\p{Ll}*|\d{1,3})`;
 // "Nguyen Van Thoai Street", "Tran Cao Van St.", "An Thuong 2 Road"
 const EN = new RegExp(String.raw`((?:${TOKEN}\s+){1,5})(?:[Ss]treet|[Ss]t\.?|[Rr]oad|[Rr]d\.?)(?!\p{L})`, 'gu');
 // "đường Lê Duẩn" — only the accented word: "Duong" alone is a common surname/street start.
-const VI = new RegExp(String.raw`[đĐ]ường\s+((?:${TOKEN}(?:\s+|$)){2,5})`, 'gu');
+// A number may be followed by punctuation ("đường Mỹ Khê 1, Sơn Trà").
+const VI = new RegExp(String.raw`[đĐ]ường\s+((?:(?:\p{Lu}\p{Ll}*(?:\s+|$)|\d{1,3}(?:\s+|(?=[,.;)])|$))){2,5})`, 'gu');
 
 function clean(raw: string): string | null {
   const tokens = raw.trim().split(/\s+/);
@@ -34,4 +35,30 @@ export function extractStreet(text: string): { name: string; key: string } | nul
     }
   }
   return null;
+}
+
+/** Every street mentioned, in order of position; index = start of the street name. */
+export function extractStreets(text: string): { name: string; key: string; index: number }[] {
+  const out: { name: string; key: string; index: number }[] = [];
+  for (const re of [EN, VI]) {
+    for (const m of text.matchAll(re)) {
+      const name = clean(m[1]);
+      if (!name) continue;
+      // m[1] may carry leading stop-words that clean() dropped; point at the real name.
+      const at = m[0].indexOf(m[1]) + m[1].indexOf(name.split(' ')[0]);
+      out.push({ name, key: normalizeName(name), index: m.index! + at });
+    }
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** Words that mark the next place as nearby rather than the property's own address. */
+export const NEAR_BEFORE = /(?:near|close to|next to|opposite|across from|behind|within|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|\d+\s*(?:m|km|meters?|minutes?)\s*(?:from|to)|gần|cạnh|đối diện)\s*(?:the\s+)?$/i;
+// Same phrases with diacritics folded, for text already run through normalizeName.
+const NEAR_BEFORE_FOLDED = /(?<![a-z])(?:gan|canh|doi dien)\s*$/;
+
+/** True when the text just before `index` marks the mention as "near X". */
+export function isNearMention(text: string, index: number): boolean {
+  const before = text.slice(Math.max(0, index - 40), index);
+  return NEAR_BEFORE.test(before) || NEAR_BEFORE_FOLDED.test(before);
 }

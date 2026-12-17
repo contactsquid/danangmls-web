@@ -1,5 +1,5 @@
 import { POPULAR_BUILDINGS } from '../buildingDefs';
-import { extractStreet } from './streets';
+import { extractStreet, NEAR_BEFORE } from './streets';
 import { hashSeed, mulberry32, offsetPoint, type LatLng } from './geometry';
 import { hasDistrict, inWater, pointAllowed, randomAllowedPoint, wardAt, wardKey } from './areas';
 import COORDS from './coords.json';
@@ -116,9 +116,9 @@ export function buildingLandmark(name: string): { at: LatLng; address?: string }
   return m && { at: m.at, address: m.address };
 }
 
-// "Garden house near Hyatt Regency" is not IN the Hyatt. A building name right after
-// one of these phrases places the pin around the building, labelled "Near …".
-const NEAR_BEFORE = /(?:near|close to|next to|opposite|across from|behind|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|gần|cạnh|đối diện)\s+(?:the\s+)?$/i;
+// NEAR_BEFORE (streets.ts): "Garden house near Hyatt Regency" is not IN the Hyatt. A
+// building name right after one of those phrases places the pin around the building,
+// labelled "Near …".
 
 // Anchors for spreading pins we can't place precisely: the known street/ward points
 // inside the region, i.e. where that area's listings actually are.

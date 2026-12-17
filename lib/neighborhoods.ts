@@ -1,3 +1,5 @@
+import { isNearMention } from './geo/streets';
+
 // Da Nang ward/neighborhood mapping by district: the pre-2025 wards (GADM), which is
 // how agents and renters still name places. Must match the ward names in
 // lib/geo/areas.json (scripts/build-geo-areas.ts) — map pins are kept inside the
@@ -25,7 +27,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Detect neighborhood from listing text/title/district: the ward mentioned EARLIEST,
 // accents ignored ("Mỹ An" and "My An" both count), whole words only.
-export function detectNeighborhood(text: string, title: string, district: string): string {
+export function detectNeighborhood(text: string, title: string, district: string, opts?: { skipNear?: boolean }): string {
   const haystack = fold(title + ' ' + text);
   const names: [string, string][] = [
     ...(NEIGHBORHOODS[district] || []).map(w => [fold(w), w] as [string, string]),
@@ -33,8 +35,13 @@ export function detectNeighborhood(text: string, title: string, district: string
   ];
   let best = '', at = Infinity;
   for (const [needle, ward] of names) {
-    const m = new RegExp(`(^|[^a-z0-9])${escape(needle)}($|[^a-z0-9])`).exec(haystack);
-    if (m && m.index < at) { at = m.index; best = ward; }
+    const re = new RegExp(`(^|[^a-z0-9])${escape(needle)}($|[^a-z0-9])`, 'g');
+    for (let m = re.exec(haystack); m; m = re.exec(haystack)) {
+      const start = m.index + m[1].length;
+      if (opts?.skipNear && isNearMention(haystack, start)) continue;
+      if (start < at) { at = start; best = ward; }
+      break;
+    }
   }
   return best;
 }

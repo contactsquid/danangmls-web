@@ -14,3 +14,9 @@ test('earliest mention wins, accents ignored, whole words only', () => {
   assert.equal(detectNeighborhood('Villa near An Bang beach', '', 'Hoi An'), 'Cam An');
   assert.equal(detectNeighborhood('My An', '', 'Son Tra'), '');
 });
+
+test('skipNear ignores a ward that is only mentioned as nearby', () => {
+  const t = 'Studio close to My An beach, in Khue My';
+  assert.equal(detectNeighborhood(t, '', 'Ngu Hanh Son'), 'My An');
+  assert.equal(detectNeighborhood(t, '', 'Ngu Hanh Son', { skipNear: true }), 'Khue My');
+});
