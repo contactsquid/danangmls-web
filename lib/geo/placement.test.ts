@@ -288,3 +288,12 @@ test('GEO_LADDER=off ignores the confirmed-building landmarks entirely', () => {
     assert.ok(pointAllowed([p.geo[0], p.geo[1]], 'Ngu Hanh Son'));
   } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
 });
+
+test('Ngoc Duong Riverside pins sit at the project in Dien Ban, off the ward map, never in water', () => {
+  for (let i = 0; i < 20; i++) {
+    const p = placeListing({ ...base, slug: `ndr-${i}`, district: 'Ngu Hanh Son', title: 'Prime Riverside Land Plot for Sale in Ngoc Duong' }, coords)!;
+    const pt: [number, number] = [p.geo[0], p.geo[1]];
+    assert.ok(distanceM(pt, [15.95339, 108.28748]) <= 320, `slug ${i}`); assert.ok(!inWater(pt), `slug ${i}`);
+    assert.equal(p.geo[2], PRECISION.building); assert.equal(p.geoLabel, 'Ngoc Duong Riverside');
+  }
+});

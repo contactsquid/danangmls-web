@@ -129,3 +129,11 @@ test('confirmed building outranks a far agent pin and the AI district', () => {
   assert.equal(resolveLocation({ title: 'Flat', text: 'Villa near Crowne Plaza', district: 'Son Tra' }).district, 'Son Tra');
   assert.equal(resolveLocation({ title: 'Flat', text: 'Townhouse in Vinhomes Hai Van Bay', district: 'Son Tra' }).district, 'Lien Chieu');
 });
+
+test('Ngoc Duong Riverside (Dien Ban, off the ward map) files under Ngu Hanh Son with no ward', () => {
+  for (const district of ['Cam Le', 'Hoi An', 'Not Provided', 'Ngu Hanh Son']) {
+    const r = resolveLocation({ title: 'Prime Land in Ngoc Duong Riverside for Sale', text: '', district });
+    assert.equal(r.district, 'Ngu Hanh Son', district); assert.equal(r.neighborhood, ''); assert.equal(r.clue, 'building');
+  }
+  assert.equal(resolveLocation({ title: 'Villa', text: 'Villa in Hoi An, 10 minutes to Ngoc Duong Riverside', district: 'Hoi An' }).district, 'Hoi An');
+});

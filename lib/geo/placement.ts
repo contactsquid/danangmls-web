@@ -35,7 +35,7 @@ const SPREAD_M = { building: 30, nearBuilding: 300, street: 150, ward: 350, dist
 // Coordinates are OpenStreetMap features whose name/address matched — don't add a
 // place without that check: fuzzy geocoding put "Sam Towers" on Meridian Towers.
 // `address`: the street address to SHOW (building records); only set from an address Blake gave.
-export const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM: number; near?: boolean; address?: string; trustOverDistrict?: boolean; phase2?: boolean }[] = [
+export const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM: number; near?: boolean; address?: string; trustOverDistrict?: boolean; phase2?: boolean; district?: string }[] = [
   // Fusion Resort & Villas, Trường Sa, Ngũ Hành Sơn. Fusion Suites is a different hotel on Vo Nguyen Giap.
   { name: 'Fusion Resort & Villas', pattern: /\bfusion\b(?!\s+suites?)/i, at: [15.97242, 108.28229], spreadM: 150 },
   // Premier Village Resort, 99 Võ Nguyên Giáp (villas for rent inside it).
@@ -109,6 +109,9 @@ export const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM
   { name: 'Sun Ponte Residence', pattern: /\bsun\s*ponte\b/i, at: [16.05817, 108.23076], spreadM: 40, address: '436 Trần Hưng Đạo, An Hải, Đà Nẵng', trustOverDistrict: true , phase2: true },
   { name: 'Capital Square', pattern: /\bcapital\s*square\b/i, at: [16.06865, 108.22892], spreadM: 40, address: '343 Trần Hưng Đạo, An Hải, Đà Nẵng', trustOverDistrict: true , phase2: true },
   { name: 'Sun Symphony Residence', pattern: /\bsun\s*symphony\b|\bsymphony\s+(?:residence|s[12]\b|building|tower)/i, at: [16.08531, 108.22806], spreadM: 60, address: 'Trần Hưng Đạo, Sơn Trà, Đà Nẵng (Plus Code 36PH+46)', trustOverDistrict: true , phase2: true },
+  // Off the ward map (Điện Bàn, ex-Quảng Nam; Plus Code X73P+9X5 → 7P7CX73P+9X5): `district` files its listings under the
+  // nearest site district (Ngu Hanh Son's Hoa Hai ward is 1.7 km north) with no ward. Land subdivision, so a 300 m spread.
+  { name: 'Ngoc Duong Riverside', pattern: /\bng[oọ]c\s*d[uư][oơ]ng\b/i, at: [15.95339, 108.28748], spreadM: 300, address: 'Điện Bàn Đông, Đà Nẵng', trustOverDistrict: true, phase2: true, district: 'Ngu Hanh Son' },
   { name: 'Vinhomes Hai Van Bay', pattern: /h[aả]i\s*v[aâ]n\s*bay/i, at: [16.16356, 108.13956], spreadM: 1000, address: 'Làng Vân, Hòa Hiệp Bắc, Liên Chiểu, Đà Nẵng', trustOverDistrict: true , phase2: true },
   // Hotels people live NEAR, never in: map-only, never decide district/ward. City Centre first so plain "Crowne Plaza" skips it.
   { name: 'Crowne Plaza Danang City Centre', pattern: /\bcrowne?\s*plaza\s*(?:da\s*nang\s*|danang\s*)?city\s*cent(?:er|re)/i, at: [16.07489, 108.22180], spreadM: 300, near: true , phase2: true },
@@ -250,6 +253,9 @@ function placeWith(
 
   // On land in some ward (not necessarily the listing's own).
   const landOk = (p: LatLng) => { const q = r5(p); return !!wardAt(q) && !inWater(q); };
+  // A landmark's own point is usable: on land in a ward, or off the ward map with a filing `district` and not in water.
+  const offMap = (m: (typeof MAP_LANDMARKS)[number]) => !!m.district && !wardAt(r5(m.at)) && !inWater(r5(m.at));
+  const siteOk = (m: (typeof MAP_LANDMARKS)[number]) => landOk(m.at) || offMap(m);
 
   // The poster's own Google Maps link (resolved to "Map Coords" by resolve-map-links.js) beats every guess
   // below. It only has to be on land inside some Da Nang / Hoi An ward: the sheet's district comes from the
@@ -261,13 +267,13 @@ function placeWith(
   if (l.mapPoint) {
     const p = r5(l.mapPoint);
     if (wardAt(p) && !inWater(p)) {
-      const m = ladder ? earliestNamed(hay, landmarks.filter(x => !x.near), x => landOk(x.at)) : null;
+      const m = ladder ? earliestNamed(hay, landmarks.filter(x => !x.near), siteOk) : null;
       if (m && distanceM(p, m.at) > m.spreadM + 200) override = m;
       else return place(p, PRECISION.building, '', '');
     }
   }
 
-  const usable = (m: (typeof MAP_LANDMARKS)[number]) => ok(m.at) || (!!m.trustOverDistrict && landOk(m.at));
+  const usable = (m: (typeof MAP_LANDMARKS)[number]) => ok(m.at) || (!!m.trustOverDistrict && siteOk(m));
   // Ladder on: the landmark named earliest, ignoring "near X" / "view of X" mentions; a guarded mention may still
   // place a pin, but only inside the listing's own district (never the trust path). Ladder off: first in list order.
   const landmark = override
@@ -288,7 +294,7 @@ function placeWith(
       // A landmark that decides the district sits in its OWN ward, wherever the listing's data says; pins stay on land.
       const p = inOwn
         ? around(landmark.at, near ? Math.max(SPREAD_M.nearBuilding, landmark.spreadM) : landmark.spreadM, '', strict ? q => ok(q) && landOk(q) : ok)
-        : around(landmark.at, landmark.spreadM, '', landOk);
+        : around(landmark.at, landmark.spreadM, '', offMap(landmark) ? q => !inWater(r5(q)) : landOk);
       if (p) return place(p, near ? PRECISION.nearBuilding : PRECISION.building, landmark.name, inOwn ? undefined : (wardAt(r5(landmark.at)) ?? ''));
     }
   }

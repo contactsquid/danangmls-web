@@ -25,12 +25,18 @@ function fromWardKey(key: string): { district: string; neighborhood: string } {
 }
 
 /** The non-"near", non-"view of" building (hand-pinned landmark or popular building) named EARLIEST in the text. */
-function buildingPoint(hay: string, landmarksOnly = false): { at: LatLng; spreadM: number } | null {
-  const candidates: { pattern: RegExp; at: LatLng; spreadM: number }[] = [
+function buildingPoint(hay: string, landmarksOnly = false): { at: LatLng; spreadM: number; district?: string } | null {
+  const candidates: { pattern: RegExp; at: LatLng; spreadM: number; district?: string }[] = [
     ...activeLandmarks().filter(m => !m.near),
     ...(landmarksOnly ? [] : POPULAR_BUILDINGS.filter(b => BUILDING_COORDS[b.name]).map(b => ({ pattern: b.pattern, at: BUILDING_COORDS[b.name], spreadM: 30 }))),
   ];
-  return earliestNamed(hay, candidates, c => !!wardAt(c.at));
+  return earliestNamed(hay, candidates, c => !!wardAt(c.at) || (!!c.district && !inWater(c.at)));
+}
+
+/** A building's district and ward: its GADM ward, or (off the ward map) its filing district with no ward. */
+function buildingArea(b: { at: LatLng; district?: string }, l: { title: string; text: string }) {
+  const w = wardAt(b.at);
+  return w ? withWard(fromWardKey(w), l) : { district: b.district!, neighborhood: '' };
 }
 
 /** When the GADM ward has no NEIGHBORHOODS entry, fall back to a ward the text names in that district. */
@@ -68,7 +74,7 @@ export function resolveLocation(l: { title: string; text: string; district: stri
     const pin: LatLng | null = l.mapPoint ? [Math.round(l.mapPoint[0] * 1e5) / 1e5, Math.round(l.mapPoint[1] * 1e5) / 1e5] : null;
     const pinNear = !!pin && !!lm && distanceM(pin, lm.at) <= lm.spreadM + 200;
     if (lm && !(pin && !inWater(pin) && wardAt(pin) && pinNear)) {
-      return { ...withWard(fromWardKey(wardAt(lm.at)!), l), clue: 'building' };
+      return { ...buildingArea(lm, l), clue: 'building' };
     }
   }
 
@@ -78,7 +84,7 @@ export function resolveLocation(l: { title: string; text: string; district: stri
   }
 
   const bp = buildingPoint(hay);
-  if (bp) return { ...withWard(fromWardKey(wardAt(bp.at)!), l), clue: 'building' };
+  if (bp) return { ...buildingArea(bp, l), clue: 'building' };
 
   let district = l.district;
   let clue: Clue = 'ai';
