@@ -2,7 +2,7 @@ import { POPULAR_BUILDINGS } from '../buildingDefs';
 import { detectNeighborhood, NEIGHBORHOODS } from '../neighborhoods';
 import { inWater, wardAt } from './areas';
 import { streetArea } from './gazetteer';
-import { extractStreets, isNearMention, normalizeName } from './streets';
+import { extractStreets, isNearMention, normalizeName, NEAR_BEFORE, VIEW_BEFORE } from './streets';
 import { MAP_LANDMARKS } from './placement';
 import COORDS from './coords.json';
 import type { LatLng } from './geometry';
@@ -15,7 +15,7 @@ export function geoLadderOn(): boolean { return process.env.GEO_LADDER !== 'off'
 
 const BUILDING_COORDS = (COORDS as unknown as { buildings: Record<string, LatLng> }).buildings;
 
-/** A ward key ("Son Tra|phuoc my") as its district and display name ("Phuoc My"). */
+/** A ward key ("Son Tra|phuoc my") as its district and display name ("Phuoc My", or '' if NEIGHBORHOODS lacks it). */
 function fromWardKey(key: string): { district: string; neighborhood: string } {
   const at = key.indexOf('|');
   const district = key.slice(0, at), name = key.slice(at + 1);
@@ -23,18 +23,26 @@ function fromWardKey(key: string): { district: string; neighborhood: string } {
   return { district, neighborhood };
 }
 
-/** The first non-"near" building (hand-pinned landmark or popular building) the text names. */
+/** The non-"near", non-"view of" building (hand-pinned landmark or popular building) named EARLIEST in the text. */
 function buildingPoint(hay: string): LatLng | null {
   const candidates: { pattern: RegExp; at: LatLng }[] = [
     ...MAP_LANDMARKS.filter(m => !m.near),
     ...POPULAR_BUILDINGS.filter(b => BUILDING_COORDS[b.name]).map(b => ({ pattern: b.pattern, at: BUILDING_COORDS[b.name] })),
   ];
+  let best: LatLng | null = null, bestIdx = Infinity;
   for (const c of candidates) {
     const idx = hay.search(c.pattern);
-    if (idx < 0 || isNearMention(hay, idx)) continue;
-    if (wardAt(c.at)) return c.at;
+    if (idx < 0 || idx >= bestIdx) continue;
+    const before = hay.slice(Math.max(0, idx - 40), idx);
+    if (NEAR_BEFORE.test(before) || VIEW_BEFORE.test(before) || isNearMention(hay, idx)) continue;
+    if (wardAt(c.at)) { best = c.at; bestIdx = idx; }
   }
-  return null;
+  return best;
+}
+
+/** When the GADM ward has no NEIGHBORHOODS entry, fall back to a ward the text names in that district. */
+function withWard(r: { district: string; neighborhood: string }, l: { title: string; text: string }) {
+  return r.neighborhood ? r : { ...r, neighborhood: detectNeighborhood(l.text, l.title, r.district, { skipNear: true }) };
 }
 
 /**
@@ -46,11 +54,11 @@ export function resolveLocation(l: { title: string; text: string; district: stri
 
   if (l.mapPoint && !inWater(l.mapPoint)) {
     const w = wardAt(l.mapPoint);
-    if (w) return { ...fromWardKey(w), clue: 'pin' };
+    if (w) return { ...withWard(fromWardKey(w), l), clue: 'pin' };
   }
 
   const bp = buildingPoint(hay);
-  if (bp) return { ...fromWardKey(wardAt(bp)!), clue: 'building' };
+  if (bp) return { ...withWard(fromWardKey(wardAt(bp)!), l), clue: 'building' };
 
   let district = l.district;
   let clue: Clue = 'ai';
@@ -58,7 +66,7 @@ export function resolveLocation(l: { title: string; text: string; district: stri
     if (isNearMention(hay, s.index)) continue;
     const area = streetArea(s.key);
     if (!area) continue;
-    if (area.ward) return { ...fromWardKey(area.ward), clue: 'street' };
+    if (area.ward) return { ...withWard(fromWardKey(area.ward), l), clue: 'street' };
     district = area.district;
     clue = 'street-district';
     break;

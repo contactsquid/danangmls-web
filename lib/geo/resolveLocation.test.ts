@@ -56,7 +56,27 @@ test('a ward mentioned outside the decided district is ignored', () => {
 
 test('geoLadderOn follows GEO_LADDER', () => {
   const old = process.env.GEO_LADDER;
-  process.env.GEO_LADDER = 'off'; assert.equal(geoLadderOn(), false);
-  delete process.env.GEO_LADDER; assert.equal(geoLadderOn(), true);
-  if (old !== undefined) process.env.GEO_LADDER = old;
+  try {
+    process.env.GEO_LADDER = 'off'; assert.equal(geoLadderOn(), false);
+    delete process.env.GEO_LADDER; assert.equal(geoLadderOn(), true);
+  } finally {
+    if (old === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = old;
+  }
+});
+
+for (const text of ['Garden house near Hyatt Regency', 'Villa with a view of the Hyatt Regency', 'Apartment with river view toward the Song Han bridge']) {
+  test(`loose building mention does not override the district: ${text}`, () => {
+    const r = resolveLocation({ title: 'Listing', text, district: 'Hai Chau' });
+    assert.equal(r.district, 'Hai Chau');
+    assert.notEqual(r.clue, 'building');
+  });
+}
+
+test('the building named earliest wins', () => {
+  const a = resolveLocation({ title: 'Flat', text: 'Newtown Diamond, and Hiyori Garden Tower', district: 'Hai Chau' });
+  const b = resolveLocation({ title: 'Flat', text: 'Hiyori Garden Tower, and Newtown Diamond', district: 'Hai Chau' });
+  assert.equal(a.clue, 'building');
+  assert.equal(a.district, 'Ngu Hanh Son');
+  assert.equal(b.clue, 'building');
+  assert.equal(b.district, 'Son Tra');
 });

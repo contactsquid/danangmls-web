@@ -57,3 +57,6 @@ export function isNearMention(text: string, index: number): boolean {
   const before = text.slice(Math.max(0, index - 40), index);
   return NEAR_BEFORE.test(before) || NEAR_BEFORE_FOLDED.test(before);
 }
+
+/** Words that mark a place as something seen or faced, not where the property is ("view of the Hyatt"). */
+export const VIEW_BEFORE = /(?:view(?:s)?\s+(?:of|to|toward|towards|over)|overlook(?:s|ing)?|facing|toward(?:s)?|in front of|across|from|view|nhìn ra|hướng)\s*(?:the\s+)?$/i;
