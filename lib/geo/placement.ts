@@ -140,22 +140,34 @@ function anchors(coords: GeoCoords, district: string, ward: string | null): LatL
   return found;
 }
 
-const BEACH_PLACE = '(?:the\\s+)?(?:beach|sea|ocean|my\\s+khe|non\\s+nuoc|an\\s+bang|my\\s+an|bac\\s+my\\s+an|pham\\s+van\\s+dong|nguyen\\s+tat\\s+thanh\\s+beach)';
+// A word after the place that makes it something else ("beach road", "My An market", "sea view hotel", "seafood").
+const NOT_THE_SEA = '(?![a-z])(?!\\s+(?:(?:beach|bien)\\s+)?(?:road|rd\\b|street|st\\b|market|front|view|food|sid))';
+const BEACH_PLACE = `(?:the\\s+)?(?:(?:beach|sea|ocean)|(?:my\\s+khe|non\\s+nuoc|an\\s+bang|bac\\s+my\\s+an|my\\s+an)(?:\\s+beach)?)${NOT_THE_SEA}`;
+const SEA_ONLY = `(?:the\\s+)?(?:beach|sea)${NOT_THE_SEA}`;
+const NUM = '(\\d+(?:[.,]\\d+)?)';
+/** "1,500" / "2.500" = thousands (a separator then exactly 3 digits) for metres; otherwise a decimal ("1.5"). */
+function num(raw: string, thousands: boolean): number {
+  if (thousands && /^\d{1,3}(?:[.,]\d{3})+$/.test(raw)) return parseFloat(raw.replace(/[.,]/g, ''));
+  return parseFloat(raw.replace(',', '.'));
+}
 const BEACH_RES: { re: RegExp; metres: (m: RegExpExecArray) => number }[] = [
-  { re: new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(km|m|meters?|metres?)\\b\\s*(?:away\\s+)?(?:from|to)\\s+${BEACH_PLACE}`, 'g'),
-    metres: m => parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) },
-  { re: /(\d+(?:[.,]\d+)?)\s*(?:minutes?|mins?)\s*(?:of\s+)?walk(?:ing)?\s*(?:to|from)\s+(?:the\s+)?(?:beach|sea)/g,
-    metres: m => parseFloat(m[1].replace(',', '.')) * 80 },
+  { re: new RegExp(`${NUM}\\s*(km|m|meters?|metres?)\\b\\s*(?:away\\s+)?(?:from|to)\\s+${BEACH_PLACE}`, 'g'),
+    metres: m => m[2] === 'km' ? num(m[1], false) * 1000 : num(m[1], true) },
+  { re: new RegExp(`${NUM}\\s*(?:minutes?|mins?)\\s*(?:of\\s+)?walk(?:ing)?(?:\\s+distance)?\\s*(?:to|from)\\s+${SEA_ONLY}`, 'g'),
+    metres: m => num(m[1], false) * 80 },
+  { re: new RegExp(`walk(?:ing)?\\s+(?:about\\s+)?${NUM}\\s*(?:minutes?|mins?)\\s*(?:to|from)\\s+${SEA_ONLY}`, 'g'),
+    metres: m => num(m[1], false) * 80 },
   { re: /cach\s+bien\s+(\d+(?:[.,]\d+)?)\s*(km|m)\b/g,
-    metres: m => parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) },
+    metres: m => m[2] === 'km' ? num(m[1], false) * 1000 : num(m[1], true) },
   { re: /(\d+(?:[.,]\d+)?)\s*phut\s+di\s+bo\s+(?:ra|den)\s+bien/g,
-    metres: m => parseFloat(m[1].replace(',', '.')) * 80 },
+    metres: m => num(m[1], false) * 80 },
 ];
 
 /** "500 m from the beach", "5 minutes walk to the beach" (80 m/min), "cách biển 300m": the stated distance to
- *  the sea in metres, capped at 2 km; null when the text gives none. Several mentions: the smallest. */
+ *  the sea in metres; null when the text gives none, or gives more than 2 km (not "near the beach").
+ *  Several mentions: the smallest. */
 export function beachDistanceM(text: string): number | null {
-  const t = text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const t = text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
   let best: number | null = null;
   for (const { re, metres } of BEACH_RES) {
     re.lastIndex = 0;
@@ -164,7 +176,7 @@ export function beachDistanceM(text: string): number | null {
       if (d > 0 && (best === null || d < best)) best = d;
     }
   }
-  return best === null ? null : Math.min(best, 2000);
+  return best !== null && best <= 2000 ? best : null;
 }
 
 const round5 = (n: number) => Math.round(n * 1e5) / 1e5;

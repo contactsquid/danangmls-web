@@ -200,7 +200,19 @@ test('beachDistanceM parses English and Vietnamese distance clues', () => {
   assert.equal(beachDistanceM('cách biển 300m'), 300);
   assert.equal(beachDistanceM('10 phút đi bộ ra biển'), 800);
   assert.equal(beachDistanceM('2km to the airport'), null);
-  assert.equal(beachDistanceM('10 km from the beach'), 2000);
+  assert.equal(beachDistanceM('10 km from the beach'), null);   // farther than 2 km = not near the beach
+  assert.equal(beachDistanceM('1,500 m from the beach'), 1500);
+  assert.equal(beachDistanceM('2.500 m from the beach'), null);
+  assert.equal(beachDistanceM('1.5 km from the beach'), 1500);
+  assert.equal(beachDistanceM('Walk 5 minutes to the beach'), 400);
+  assert.equal(beachDistanceM('10 minutes walking distance to the beach'), 800);
+  assert.equal(beachDistanceM('200m from My Khe'), 200);
+  assert.equal(beachDistanceM('300 m to the sea.'), 300);
+});
+test('beachDistanceM ignores places that only start with a beach word', () => {
+  for (const t of ['500m from the beach road', '500m from beachfront cafes', '300m to seafood street',
+    '300m from the sea view hotel', '200m from My An market', '300m from Pham Van Dong street', '200m from My Khe beach road'])
+    assert.equal(beachDistanceM(t), null, t);
 });
 
 const beachCase = { slug: 'coast-1', district: 'Son Tra', neighborhood: 'Phuoc My', title: 'Flat', text: '500 meters from My Khe Beach' };
@@ -217,6 +229,9 @@ test('an inland ward drops the coast rule instead of failing', () => {
   assert.ok(p);
   assert.equal(p.geo[2], PRECISION.ward);
   assert.ok(pointAllowed([p.geo[0], p.geo[1]], 'Hai Chau', 'Hai Chau|thach thang'));
+  assert.ok(coastDistanceM([p.geo[0], p.geo[1]]) > 200);   // the 200 m clue was considered and dropped
+  const noClue = placeListing({ slug: 'coast-5', district: 'Hai Chau', neighborhood: 'Thach Thang', title: 'Flat', text: '' })!;
+  assert.deepEqual(p.geo, noClue.geo);
 });
 test('GEO_LADDER=off ignores the beach clue', () => {
   const prev = process.env.GEO_LADDER;
