@@ -42,7 +42,7 @@ Strongest first; the first clue that resolves decides district + ward + pin:
 3. **Ward named in the post** — but skip mentions preceded by near-words ("near My An", "close to Hoa Hai", "gần"), and only accept a ward inside the district decided so far.
 4. AI district (sheet) → district-only scatter, as today.
 
-Rows where the district changes are logged at build time (count + slugs) so changes can be audited.
+District/ward changes are audited on demand with `scripts/geo-ladder-report.ts` (counts, clue table, top streets, 30 samples); nothing is logged at build time.
 
 ### Pin scatter
 - Ward known (any step) → pin inside that ward's polygon, around known street/ward anchors in it (existing 350 m spread), never on water.
