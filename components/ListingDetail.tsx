@@ -119,14 +119,6 @@ export default function ListingDetail({ listing, archived = false, similarListin
     (Boolean(listing.agent) || agentBorrowed) &&
     isBelowServiceFloor(listing);
 
-  // Sub-floor listing we could NOT hand to an agent (no number captured, e.g. the
-  // post wrote its WhatsApp number in an obfuscated form). The agency line is the
-  // dead end this routing exists to avoid: it lands these enquiries on Vy, who does
-  // not service them (Blake 2026-12-17, bright-studio fo6s27 at $209/mo). Show no
-  // contact block at all rather than the agency's.
-  const subFloorNoAgent =
-    !approved && !archived && !handOffToAgent && !listing.forSale && isBelowServiceFloor(listing);
-
   // Type / bedrooms / district each link to their facet page (rent or sale) when
   // one exists; listingFieldHref returns null otherwise (e.g. unknown district).
   const detailMode = listing.forSale ? 'sale' : 'rent';
@@ -362,7 +354,7 @@ export default function ListingDetail({ listing, archived = false, similarListin
               lang={lang}
               agentName={listing.agent}
             />
-          ) : subFloorNoAgent ? null : (
+          ) : (
             /* Everything else — above-floor listings, archived ones, and sub-floor
                rows with no usable agent number — carries the AGENCY line, named as
                Vy Tran (was "Da Nang Homes" until 2026-09-21). Blake: "There is always more than one contact person
