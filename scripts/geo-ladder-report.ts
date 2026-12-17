@@ -33,7 +33,7 @@ const mulberry = (a: number) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t 
 interface Row {
   mode: 'rent' | 'sale'; slug: string; title: string;
   bDistrict: string; bWard: string; bPrec: number | null;
-  aDistrict: string; aWard: string; aPrec: number | null; clue: string;
+  aDistrict: string; aWard: string; aPrec: number | null; clue: string; street: string;
 }
 
 function place(l: Listing, district: string, neighborhood: string) {
@@ -48,8 +48,10 @@ function analyze(mode: 'rent' | 'sale', list: Listing[]): Row[] {
     const r = resolveLocation({ title: l.title, text: l.text, district: l.district, mapPoint: null });
     const a = place(l, r.district, r.neighborhood);
     process.env.GEO_LADDER = 'off';
+    const hay = `${l.title} ${l.text}`;
+    const street = extractStreets(hay).find(s => !isNearMention(hay, s.index) && streetArea(s.key))?.key ?? '';
     return {
-      mode, slug: l.slug, title: l.title,
+      street, mode, slug: l.slug, title: l.title,
       bDistrict: l.district, bWard: l.neighborhood, bPrec: b ? b.geo[2] : null,
       aDistrict: r.district, aWard: r.neighborhood, aPrec: a ? a.geo[2] : null, clue: r.clue,
     };
@@ -97,6 +99,13 @@ function accuracy(list: Listing[]) {
       .map(([nm, p]) => `<tr><td>${nm}</td><td>${cnt('bPrec', p)}</td><td>${cnt('aPrec', p)}</td></tr>`).join('');
     return `<h3>${mode === 'rent' ? 'For rent' : 'For sale'} (${rs.length} listings)</h3><table><tr><th>Pin precision</th><th>Before</th><th>After</th></tr>${lines}</table>`;
   };
+  const streetCounts = new Map<string, { n: number; from: Map<string, number>; to: string }>();
+  for (const r of distChanged.filter(r => r.street)) {
+    const e = streetCounts.get(r.street) ?? streetCounts.set(r.street, { n: 0, from: new Map(), to: r.aDistrict }).get(r.street)!;
+    e.n++; e.from.set(r.bDistrict, (e.from.get(r.bDistrict) ?? 0) + 1);
+  }
+  const topStreets = [...streetCounts.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 15)
+    .map(([k, e]) => `${k}: ${e.n} (${[...e.from.entries()].map(([d, n]) => `${d} x${n}`).join(', ')} -> ${e.to})`);
   const clueTable = `<table><tr><th>Clue</th><th>Listings</th><th>District changed</th><th>Ward changed (incl. district)</th></tr>${clues.map(c => {
     const rs = rows.filter(r => r.clue === c);
     return `<tr><td>${c}</td><td>${rs.length}</td><td>${rs.filter(r => r.bDistrict !== r.aDistrict).length}</td><td>${rs.filter(r => r.bDistrict !== r.aDistrict || r.bWard !== r.aWard).length}</td></tr>`;
@@ -120,6 +129,7 @@ function accuracy(list: Listing[]) {
     `district changed: ${distChanged.length}`,
     `ward changed (incl. district changes): ${wardChanged.length}; ward-only (same district): ${wardOnly.length}`,
     `1sjatf: ${sjLine}`,
+    'top streets still changing a district:', ...topStreets.map(t => '  ' + t),
   ];
   console.log(summary.join('\n'));
 
@@ -133,6 +143,7 @@ Same check at district level: <b>${pct(acc.distOk, acc.nd)}%</b> (n=${acc.nd}).<
 <h2>Changes</h2>
 <p>District changed: <b>${distChanged.length}</b> of ${rows.length}. Ward changed (including those with a new district): <b>${wardChanged.length}</b> (${wardOnly.length} within the same district).</p>
 ${clueTable}
+<h2>Top streets still changing a district</h2><ol>${topStreets.map(t => `<li>${esc(t)}</li>`).join('')}</ol>
 <h2>Pin precision</h2>${precTable('rent')}${precTable('sale')}
 <h2>Reported listing (1sjatf)</h2><p>${esc(sjLine)}</p>
 <h2>30 random changed listings</h2><ol>${sampleHtml}</ol>

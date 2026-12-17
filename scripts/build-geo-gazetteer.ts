@@ -90,12 +90,12 @@ async function buildStreets() {
     for (const l of ls) for (const [x, y] of sampleLine(l, ROAD_STEP_M)) acc.push(wardAt([y, x]));
   }
   console.log(`roads: ${seen} read, ${kept} named in extent, ${samples.size} street names`);
-  const streets: Record<string, [string, string | null]> = {};
+  const streets: Record<string, [string, string | null, string[], number]> = {};
   let wardLevel = 0, districtOnly = 0;
   for (const key of [...samples.keys()].sort()) {
     const a = summarizeSamples(samples.get(key)!);
     if (!a) continue;
-    streets[key] = [a.district, a.ward];
+    streets[key] = [a.district, a.ward, a.touches, a.unlocated];
     if (a.ward) wardLevel++; else districtOnly++;
   }
   fs.writeFileSync(path.join(OUT_DIR, 'gazetteer.json'),

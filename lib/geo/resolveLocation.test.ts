@@ -80,3 +80,34 @@ test('the building named earliest wins', () => {
   assert.equal(b.clue, 'building');
   assert.equal(b.district, 'Son Tra');
 });
+
+test('a street touching the AI district does not move the listing (Dien Bien Phu)', () => {
+  const r = resolveLocation({ title: 'House', text: 'House in an alley off Dien Bien Phu Street', district: 'Hai Chau' });
+  assert.equal(r.district, 'Hai Chau');
+});
+
+test('a ward named in the text corroborates the AI district over a single-match street', () => {
+  const r = resolveLocation({ title: 'Apartment', text: 'Apartment in the popular My An neighborhood on Duong Thi Xuan Quy Street', district: 'Ngu Hanh Son' });
+  assert.equal(r.district, 'Ngu Hanh Son');
+  assert.equal(r.neighborhood, 'My An');
+});
+
+test('the district named in the text corroborates the AI district (Phu Loc 20)', () => {
+  const r = resolveLocation({ title: 'House', text: 'House for rent on Phu Loc 20 Street in Thanh Khe District', district: 'Thanh Khe' });
+  assert.equal(r.district, 'Thanh Khe');
+});
+
+test('a Not Provided district is still overridden by the street', () => {
+  const r = resolveLocation({ title: 'House', text: 'House on My Khe 1 Street', district: 'Not Provided' });
+  assert.equal(r.district, 'Son Tra');
+});
+
+test('a near mention of the sheet district does not corroborate it', () => {
+  const r = resolveLocation({ title: 'House', text: 'House on My Khe 1 Street, near Ngu Hanh Son', district: 'Ngu Hanh Son' });
+  assert.equal(r.district, 'Son Tra');
+});
+
+test('Dien Bien Phu with no sheet district still resolves to Thanh Khe', () => {
+  const r = resolveLocation({ title: 'House', text: 'House in an alley off Dien Bien Phu Street', district: 'Not Provided' });
+  assert.equal(r.district, 'Thanh Khe');
+});

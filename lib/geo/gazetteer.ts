@@ -5,13 +5,14 @@ import { distanceM, type LatLng } from './geometry';
 // Offline street -> ward lookup and coastline, both built by scripts/build-geo-gazetteer.ts
 // (OpenStreetMap roads sampled against the pre-2025 GADM wards in areas.json).
 
-export interface StreetArea { district: string; ward: string | null }
+export interface StreetArea { district: string; ward: string | null; touches: string[]; unlocated: number }
 
 /**
  * Collapse the ward keys a street's sample points fall in (null = outside every ward,
  * ignored) into one area. Ward when one ward holds >= `share` of the samples, else the
  * district when one district does, else null (too few samples, or one name on roads in
- * different districts).
+ * different districts). `touches` lists every district holding >= 5% of the samples
+ * (the main district first) and `unlocated` the share of samples outside every ward, since a long street can cross a district line.
  */
 export function summarizeSamples(samples: (string | null)[], share = 0.85, min = 2): StreetArea | null {
   const wards = new Map<string, number>();
@@ -29,15 +30,17 @@ export function summarizeSamples(samples: (string | null)[], share = 0.85, min =
   const [district, dn] = top(districts);
   if (dn / total < share) return null;
   const [ward, wn] = top(wards);
-  return { district, ward: wn / total >= share ? ward : null };
+  const touches = [...districts.entries()].filter(([, n]) => n / total >= 0.05).sort((a, b) => b[1] - a[1]).map(([d]) => d);
+  const unlocated = Math.round((samples.length - total) / samples.length * 100) / 100;
+  return { district, ward: wn / total >= share ? ward : null, touches, unlocated };
 }
 
-const STREETS = (GAZETTEER as unknown as { streets: Record<string, [string, string | null]> }).streets;
+const STREETS = (GAZETTEER as unknown as { streets: Record<string, [string, string | null, string[], number]> }).streets;
 
 /** The district/ward a street name sits in, or null if unknown or ambiguous. `streetKey` is normalizeName(name). */
 export function streetArea(streetKey: string): StreetArea | null {
   const hit = Object.hasOwn(STREETS, streetKey) ? STREETS[streetKey] : null;
-  return hit ? { district: hit[0], ward: hit[1] } : null;
+  return hit ? { district: hit[0], ward: hit[1], touches: hit[2], unlocated: hit[3] } : null;
 }
 
 // Coarse grid (~1.1 km cells) so a lookup only scans nearby coast points.

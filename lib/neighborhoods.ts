@@ -17,7 +17,7 @@ export const NEIGHBORHOODS: Record<string, string[]> = {
 };
 
 // Well-known place names that sit inside one ward.
-const ALIASES: Record<string, Record<string, string>> = {
+export const ALIASES: Record<string, Record<string, string>> = {
   'Hoi An': { 'an bang': 'Cam An' },
   'Hai Chau': { 'hai chau i': 'Hai Chau 1', 'hai chau ii': 'Hai Chau 2' },
 };

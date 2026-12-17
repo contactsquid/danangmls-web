@@ -1,6 +1,6 @@
 import { POPULAR_BUILDINGS } from '../buildingDefs';
-import { detectNeighborhood, NEIGHBORHOODS } from '../neighborhoods';
-import { inWater, wardAt } from './areas';
+import { ALIASES, detectNeighborhood, NEIGHBORHOODS } from '../neighborhoods';
+import { hasDistrict, inWater, wardAt } from './areas';
 import { streetArea } from './gazetteer';
 import { extractStreets, isNearMention, normalizeName, NEAR_BEFORE, VIEW_BEFORE } from './streets';
 import { MAP_LANDMARKS } from './placement';
@@ -44,6 +44,22 @@ function withWard(r: { district: string; neighborhood: string }, l: { title: str
   return r.neighborhood ? r : { ...r, neighborhood: detectNeighborhood(l.text, l.title, r.district, { skipNear: true }) };
 }
 
+const fold = (s: string) => normalizeName(s);
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** True when the text names `district` or one of its wards (not as a "near X" mention). */
+function textCorroborates(hay: string, district: string): boolean {
+  const folded = fold(hay);
+  const needles = [district, ...(NEIGHBORHOODS[district] ?? []), ...Object.keys(ALIASES[district] ?? {})].map(fold);
+  for (const n of needles) {
+    const re = new RegExp(`(^|[^a-z0-9])${escapeRe(n)}($|[^a-z0-9])`, 'g');
+    for (let m = re.exec(folded); m; m = re.exec(folded)) {
+      if (!isNearMention(folded, m.index + m[1].length)) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * A listing's district and ward from its strongest clue: the poster's map pin, then a
  * named building, then a street, then a ward name, and only then the AI's district.
@@ -65,6 +81,11 @@ export function resolveLocation(l: { title: string; text: string; district: stri
     if (isNearMention(hay, s.index)) continue;
     const area = streetArea(s.key);
     if (!area) continue;
+    // Keep the AI's district when the street touches it, much of the street lies in GADM gaps, or the text itself backs it up.
+    if (hasDistrict(l.district) && (area.touches.includes(l.district) || area.unlocated >= 0.10 || textCorroborates(hay, l.district))) {
+      if (area.ward && area.ward.startsWith(`${l.district}|`)) return { ...withWard(fromWardKey(area.ward), l), clue: 'street' };
+      break;
+    }
     if (area.ward) return { ...withWard(fromWardKey(area.ward), l), clue: 'street' };
     district = area.district;
     clue = 'street-district';
