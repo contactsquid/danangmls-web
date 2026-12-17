@@ -225,6 +225,33 @@ interface BuildingSeoVi { blurb: string[]; faq: { q: string; a: string }[] }
 // Hàn", "tòa căn hộ", "xách vali vào ở". Kiểu cũ tone marks and "USD" spelled
 // out after the figure, matching the rest of the site.
 const BUILDING_SEO_VI: Record<string, BuildingSeoVi> = {
+  // Masteri Rivera and Sun Ponte: measured 2026-12-17 on the live sheet (68 and 50 rentals).
+  'Masteri Rivera': {
+    blurb: [
+      'Masteri Rivera là tòa căn hộ ở góc đường Trần Đăng Ninh và Nguyễn Lộ Trạch, phường Hòa Cường Nam, quận Hải Châu, gần sông Hàn. Tất cả tin đăng tại đây đều là căn hộ, hợp với bạn nếu muốn ở tòa nhà có thang máy, bảo vệ và chỗ để xe thay vì nhà riêng.',
+      'Phần lớn là căn 2 phòng ngủ, ngoài ra có căn 3 phòng ngủ và một số căn 1 phòng ngủ. Giá thuê hiện khoảng 627–1.406 USD mỗi tháng, phổ biến quanh mức 1.064 USD.',
+      'Tin đăng ở đây thường nhắc tới hồ bơi, phòng gym và view sông Hàn. Đa số căn cho thuê full nội thất, có sẵn bếp, máy lạnh, máy giặt và wifi, chỉ việc xách vali vào ở. Bạn có thể so sánh các căn bên dưới theo số phòng ngủ, diện tích và giá thuê; tin đăng được môi giới địa phương cập nhật hằng ngày.',
+    ],
+    faq: [
+      { q: 'Giá thuê căn hộ tại Masteri Rivera khoảng bao nhiêu?', a: 'Các tin đăng hiện có giá khoảng **627–1.406 USD** mỗi tháng, phổ biến quanh **1.064 USD**, tùy diện tích và hướng nhìn.' },
+      { q: 'Masteri Rivera nằm ở đâu?', a: 'Ở góc đường **Trần Đăng Ninh** và **Nguyễn Lộ Trạch**, phường Hòa Cường Nam, **quận Hải Châu**, gần sông Hàn.' },
+      { q: 'Căn hộ tại Masteri Rivera có mấy phòng ngủ?', a: 'Chủ yếu là **2 phòng ngủ**. Ngoài ra có căn 3 phòng ngủ và một số căn 1 phòng ngủ.' },
+      { q: 'Masteri Rivera có hồ bơi và phòng gym không?', a: 'Có. Phần lớn tin đăng đều nhắc tới **hồ bơi** và **phòng gym**, nhiều căn có view sông Hàn.' },
+    ],
+  },
+  'Sun Ponte Residence': {
+    blurb: [
+      'Sun Ponte Residence nằm trên đường Trần Hưng Đạo, quận Sơn Trà, gần chân cầu Rồng và nhìn ra sông Hàn. Từ đây qua trung tâm Hải Châu chỉ cần đi qua cầu, còn bãi biển Mỹ Khê cũng không xa.',
+      'Có đủ căn studio, 1 phòng ngủ và 2 phòng ngủ, đôi khi có căn 3 phòng ngủ. Giá thuê hiện khoảng 456–2.280 USD mỗi tháng, phổ biến quanh mức 950 USD. Tất cả tin đăng tại đây đều là căn hộ.',
+      'Tin đăng ở đây thường nhắc tới view sông Hàn và cầu Rồng, một số căn tầng cao còn có view biển. Đa số căn cho thuê full nội thất, có sẵn bếp, máy lạnh, máy giặt và wifi, chỉ việc xách vali vào ở. Bạn có thể so sánh các căn bên dưới theo số phòng ngủ, diện tích và giá thuê; tin đăng được môi giới địa phương cập nhật hằng ngày.',
+    ],
+    faq: [
+      { q: 'Giá thuê căn hộ tại Sun Ponte Residence khoảng bao nhiêu?', a: 'Các tin đăng hiện có giá khoảng **456–2.280 USD** mỗi tháng, phổ biến quanh **950 USD**. Căn studio ở mức thấp, căn 2–3 phòng ngủ view sông ở mức cao.' },
+      { q: 'Sun Ponte Residence nằm ở đâu?', a: 'Trên đường **Trần Hưng Đạo**, phường An Hải Tây, **quận Sơn Trà**, gần chân **cầu Rồng** bên bờ sông Hàn.' },
+      { q: 'Căn hộ tại Sun Ponte Residence có mấy phòng ngủ?', a: 'Có căn **studio**, **1 phòng ngủ** và **2 phòng ngủ**, đôi khi có căn 3 phòng ngủ.' },
+      { q: 'Căn hộ tại Sun Ponte Residence có view gì?', a: 'Phần lớn tin đăng nhắc tới **view sông Hàn** và **cầu Rồng**; một số căn tầng cao có thêm **view biển**.' },
+    ],
+  },
   'Sam Towers': {
     blurb: [
       'Sam Towers là tòa căn hộ ven sông tại quận Hải Châu, Đà Nẵng, gần sông Hàn và cầu Rồng. Tất cả tin đăng tại đây đều là căn hộ, hợp với bạn nếu muốn ở tòa nhà có thang máy, bảo vệ và chỗ để xe thay vì nhà riêng.',
@@ -372,6 +399,38 @@ const BUILDING_SEO_VI: Record<string, BuildingSeoVi> = {
 };
 
 const BUILDING_SEO: Record<string, BuildingSeo> = {
+  // Masteri Rivera and Sun Ponte: measured 2026-12-17 on the live sheet. Masteri: 68 rentals, all
+  // apartments in Hai Chau, 54 two-bed / 8 three-bed / 5 one-bed, $627-$1,406 (median $1,064), pool in 39,
+  // gym in 30, river in 44. Sun Ponte: 50 rentals, all apartments in Son Tra, 21 two-bed / 13 one-bed /
+  // 12 studio / 4 three-bed, $456-$2,280 (median $950), river in 25, Dragon Bridge in 15, sea view in 14.
+  'Masteri Rivera': {
+    district: 'Hai Chau',
+    blurb: [
+      'Masteri Rivera stands at the corner of Tran Dang Ninh and Nguyen Lo Trach in Hoa Cuong, Hai Chau, a short ride from the Han River and the city center. It is one of the busiest buildings on this site, so there is usually a good choice of units at one address.',
+      'Current listings are mostly two-bedroom apartments, with some three-bedroom and a few one-bedroom units. Rents run from around $627 to $1,406 a month, with the typical unit near $1,064 — every unit listed here is an apartment rather than a house or villa.',
+      'Listings mention a pool, a gym and Han River views, and most are let fully furnished with kitchen appliances, air conditioning, a washing machine and wifi already in place. Compare the current apartments below by bedrooms, size and monthly price; a single building turns over a limited number of units, so it is worth checking back.',
+    ],
+    faq: [
+      { q: 'How much is an apartment for rent at Masteri Rivera?', a: 'Current listings run from about **$627** to **$1,406** per month, with the typical unit around **$1,064**. Smaller layouts sit at the lower end.' },
+      { q: 'Where is Masteri Rivera in Da Nang?', a: 'At the corner of **Tran Dang Ninh** and **Nguyen Lo Trach** in Hoa Cuong, **Hai Chau**. See the Hai Chau page for everything currently available across that district.' },
+      { q: 'How many bedrooms do Masteri Rivera apartments have?', a: 'Mostly **two bedrooms**, with some three-bedroom and a few one-bedroom units. Every unit listed at Masteri Rivera is an apartment.' },
+      { q: 'Does Masteri Rivera have a pool and gym?', a: 'Yes. Most listings mention a **pool** and a **gym**, and many units have Han River views.' },
+    ],
+  },
+  'Sun Ponte Residence': {
+    district: 'Son Tra',
+    blurb: [
+      'Sun Ponte Residence sits on Tran Hung Dao in Son Tra, by the eastern end of the Dragon Bridge and facing the Han River. Hai Chau is one bridge away, and My Khe Beach is a short ride east.',
+      'Current listings cover studios, one- and two-bedroom apartments, with the occasional three-bedroom. Rents run from around $456 to $2,280 a month, with the typical unit near $950 — every unit listed here is an apartment rather than a house or villa.',
+      'Listings mention Han River and Dragon Bridge views, and some higher floors add a sea view. Most are let fully furnished with kitchen appliances, air conditioning, a washing machine and wifi already in place. Compare the current apartments below by bedrooms, size and monthly price; a single building turns over a limited number of units, so it is worth checking back.',
+    ],
+    faq: [
+      { q: 'How much is an apartment for rent at Sun Ponte Residence?', a: 'Current listings run from about **$456** to **$2,280** per month, with the typical unit around **$950**. Studios sit at the lower end, river-view two- and three-bedrooms at the top.' },
+      { q: 'Where is Sun Ponte Residence in Da Nang?', a: 'On **Tran Hung Dao** in An Hai, **Son Tra**, by the eastern end of the **Dragon Bridge**. See the Son Tra page for everything currently available across that district.' },
+      { q: 'How many bedrooms do Sun Ponte apartments have?', a: 'Listings cover **studios**, **one-** and **two-bedroom** units, with the occasional three-bedroom. Every unit listed at Sun Ponte is an apartment.' },
+      { q: 'What views do Sun Ponte apartments have?', a: 'Most listings mention **Han River** and **Dragon Bridge** views; some higher floors add a **sea view**.' },
+    ],
+  },
   'Panoma': {
     district: 'Ngu Hanh Son',
     blurb: [
