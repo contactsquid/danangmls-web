@@ -242,3 +242,31 @@ test('GEO_LADDER=off ignores the beach clue', () => {
     assert.deepEqual(off.geo, noClue.geo);
   } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
 });
+
+test('confirmed building beats a far agent pin', () => {
+  const t = { ...base, title: 'Studio', text: 'Studio at Sun Ponte with Dragon Bridge view', mapPoint: [16.04522, 108.22225] as [number, number] };
+  const p = placeListing(t, coords)!;
+  assert.equal(p.geo[2], PRECISION.building);
+  assert.ok(distanceM([p.geo[0], p.geo[1]], [16.05817, 108.23076]) <= 60);
+});
+test('a pin inside a compound landmark is kept', () => {
+  const pin = offsetFrom([16.04362, 108.24966], 50);
+  const p = placeListing({ ...base, text: 'Villa in Premier Village', mapPoint: pin }, coords)!;
+  assert.deepEqual([p.geo[0], p.geo[1]], [Math.round(pin[0] * 1e5) / 1e5, Math.round(pin[1] * 1e5) / 1e5]);
+});
+function offsetFrom([lat, lng]: [number, number], m: number): [number, number] { return [lat, lng + m / 111320 / Math.cos(lat * Math.PI / 180)]; }
+test('Vinhomes Hai Van Bay pins are always on land in a ward', () => {
+  for (let i = 0; i < 30; i++) {
+    const p = placeListing({ ...base, slug: `vhvb-${i}`, district: 'Lien Chieu', text: 'Vinhomes Hai Van Bay villa' }, coords)!;
+    const pt: [number, number] = [p.geo[0], p.geo[1]];
+    assert.ok(wardAt(pt), `slug ${i}`); assert.ok(!inWater(pt), `slug ${i}`);
+  }
+});
+test('GEO_LADDER=off keeps the agent pin over a confirmed building', () => {
+  const prev = process.env.GEO_LADDER;
+  try {
+    process.env.GEO_LADDER = 'off';
+    const p = placeListing({ ...base, text: 'Studio at Sun Ponte', mapPoint: [16.04522, 108.22225] }, coords)!;
+    assert.deepEqual([p.geo[0], p.geo[1]], [16.04522, 108.22225]);
+  } finally { if (prev === undefined) delete process.env.GEO_LADDER; else process.env.GEO_LADDER = prev; }
+});

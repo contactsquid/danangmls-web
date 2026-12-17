@@ -120,3 +120,12 @@ test('a street never pulls a Da Nang listing into Hoi An without Hoi An in the t
   const r = resolveLocation({ title: 'House', text: 'Beachfront house for sale in My Khe on Duong Thi Xuan Quy Street', district: 'Ngu Hanh Son' });
   assert.equal(r.district, 'Ngu Hanh Son');
 });
+
+test('confirmed building outranks a far agent pin and the AI district', () => {
+  const r = resolveLocation({ title: 'Flat', text: 'Studio at Sun Ponte with Dragon Bridge view', district: 'Hai Chau', mapPoint: [16.04522, 108.22225] });
+  assert.equal(r.district, 'Son Tra'); assert.equal(r.clue, 'building');
+  const m = resolveLocation({ title: 'Flat', text: 'Apartment in Masteri, 2 bedrooms', district: 'Ngu Hanh Son' });
+  assert.equal(m.district, 'Hai Chau'); assert.equal(m.neighborhood, 'Hoa Cuong Nam');
+  assert.equal(resolveLocation({ title: 'Flat', text: 'Villa near Crowne Plaza', district: 'Son Tra' }).district, 'Son Tra');
+  assert.equal(resolveLocation({ title: 'Flat', text: 'Townhouse in Vinhomes Hai Van Bay', district: 'Son Tra' }).district, 'Lien Chieu');
+});
