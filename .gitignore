@@ -43,3 +43,7 @@ yarn-error.log*
 next-env.d.ts
 A1:Z1
 .claude/
+
+# local worktrees + plan scratch
+.worktrees/
+.superpowers/
