@@ -111,3 +111,12 @@ test('Dien Bien Phu with no sheet district still resolves to Thanh Khe', () => {
   const r = resolveLocation({ title: 'House', text: 'House in an alley off Dien Bien Phu Street', district: 'Not Provided' });
   assert.equal(r.district, 'Thanh Khe');
 });
+
+test('"convenient access to" a street does not move the listing', () => {
+  const r = resolveLocation({ title: 'House', text: 'House in Hai Chau with convenient access to An Thuong 4 Street', district: 'Hai Chau' });
+  assert.equal(r.district, 'Hai Chau');
+});
+test('a street never pulls a Da Nang listing into Hoi An without Hoi An in the text', () => {
+  const r = resolveLocation({ title: 'House', text: 'Beachfront house for sale in My Khe on Duong Thi Xuan Quy Street', district: 'Ngu Hanh Son' });
+  assert.equal(r.district, 'Ngu Hanh Son');
+});

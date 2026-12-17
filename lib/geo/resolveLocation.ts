@@ -86,6 +86,9 @@ export function resolveLocation(l: { title: string; text: string; district: stri
       if (area.ward && area.ward.startsWith(`${l.district}|`)) return { ...withWard(fromWardKey(area.ward), l), clue: 'street' };
       break;
     }
+    // OSM holds some Da Nang street names only under a Hoi An namesake: never move INTO Hoi An without the text saying so.
+    const intoHoiAn = (area.ward ? fromWardKey(area.ward).district : area.district) === 'Hoi An' && l.district !== 'Hoi An' && hasDistrict(l.district);
+    if (intoHoiAn && !textCorroborates(hay, 'Hoi An')) continue;
     if (area.ward) return { ...withWard(fromWardKey(area.ward), l), clue: 'street' };
     district = area.district;
     clue = 'street-district';

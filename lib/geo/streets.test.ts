@@ -62,3 +62,24 @@ test('isNearMention accepts "min" distance phrases', () => {
   assert.equal(isNearMention('5 min to the beach', '5 min to the '.length), true);
   assert.equal(isNearMention('10 mins from Han Market', '10 mins from '.length), true);
 });
+
+test('"access to", "parallel to", "drive to" phrases mean nearby', () => {
+  for (const [t, name] of [
+    ['Apartment with easy access to Vo Van Kiet Street', 'Vo'],
+    ['Villa parallel to Nguyen Sinh Sac Street', 'Nguyen'],
+    ['Alley that connects to Nguyen Khac Vien Street', 'Nguyen'],
+    ['Only 5 minutes drive to An Thuong 4 Street', 'An'],
+  ] as const) {
+    assert.equal(isNearMention(t, t.indexOf(name, t.indexOf('to ') > 0 ? 8 : 0)), true, t);
+  }
+});
+test('"within" is near only when a distance follows', () => {
+  const a = 'Apartment located within Sam Towers';
+  assert.equal(isNearMention(a, a.indexOf('Sam')), false);
+  const b = 'within 500m of Vo Nguyen Giap Street';
+  assert.equal(isNearMention(b, b.indexOf('Vo')), true);
+});
+test('near/view words need a leading word boundary', () => {
+  const t = 'a quick review Monarchy apartment';
+  assert.equal(isNearMention(t, t.indexOf('Monarchy')), false);
+});

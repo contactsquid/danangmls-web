@@ -167,7 +167,7 @@ const BEACH_RES: { re: RegExp; metres: (m: RegExpExecArray) => number }[] = [
  *  the sea in metres; null when the text gives none, or gives more than 2 km (not "near the beach").
  *  Several mentions: the smallest. */
 export function beachDistanceM(text: string): number | null {
-  const t = text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const t = text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   let best: number | null = null;
   for (const { re, metres } of BEACH_RES) {
     re.lastIndex = 0;

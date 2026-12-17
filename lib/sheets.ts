@@ -300,6 +300,19 @@ function warnIfBadData(listing: Listing, source: string) {
 }
 
 // ─── Data fetchers ────────────────────────────────────────────────────────────
+/** Ladder district/ward onto a parsed listing; on any error keep the sheet's values (logged once per parse). */
+function applyLadder(listing: Listing, mapPoint: ReturnType<typeof parseMapCoords>): void {
+  if (!geoLadderOn()) return;
+  try {
+    const at = resolveLocation({ title: listing.title, text: listing.text, district: listing.district, mapPoint });
+    listing.district = at.district;
+    listing.neighborhood = at.neighborhood;
+  } catch (e) {
+    listing.neighborhood = detectNeighborhood(listing.text, listing.title, listing.district);
+    console.error(`[geo-ladder] failed for ${listing.slug}; keeping sheet district`, e);
+  }
+}
+
 function parseRows(rows: string[][]): Listing[] {
   return rows
     .filter(r => col(r, R.TITLE))
@@ -322,7 +335,7 @@ function parseRows(rows: string[][]): Listing[] {
         date:         col(r, R.DATE),
         mlsUrl:       col(r, R.MLS_URL) || col(r, R.POST_URL),
         slug:         mlsUrlToSlug(col(r, R.MLS_URL)) || slugify(title, col(r, R.POST_URL)),
-        neighborhood: detectNeighborhood(text, title, district),
+        neighborhood: geoLadderOn() ? '' : detectNeighborhood(text, title, district),
         vi_title:     col(r, R.VI_TITLE),
         vi_text:      col(r, R.VI_TEXT),
         ko_title:     col(r, R.KO_TITLE),
@@ -342,11 +355,7 @@ function parseRows(rows: string[][]): Listing[] {
       listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
       const mapPoint = parseMapCoords(col(r, R.MAP_COORDS));
       // The strongest clue (pin, building, street, ward) decides district and ward; the sheet's AI district is the last resort.
-      if (geoLadderOn()) {
-        const at = resolveLocation({ title, text: listing.text, district: listing.district, mapPoint });
-        listing.district = at.district;
-        listing.neighborhood = at.neighborhood;
-      }
+      applyLadder(listing, mapPoint);
       Object.assign(listing, placeListing({ ...listing, mapPoint }) ?? {});
       warnIfBadData(listing, 'Sheet1/Rentals');
       return listing;
@@ -437,7 +446,7 @@ async function parseForSale(): Promise<Listing[]> {
         date:         col(r, FS.DATE),
         mlsUrl:       col(r, FS.MLS_URL) || col(r, FS.POST_URL),
         slug:         mlsUrlToSlug(col(r, FS.MLS_URL)) || slugify(title, col(r, FS.POST_URL)),
-        neighborhood: detectNeighborhood(text, title, district),
+        neighborhood: geoLadderOn() ? '' : detectNeighborhood(text, title, district),
         vi_title:     col(r, FS.VI_TITLE),
         vi_text:      col(r, FS.VI_TEXT),
         ko_title:     col(r, FS.KO_TITLE),
@@ -461,11 +470,7 @@ async function parseForSale(): Promise<Listing[]> {
       listing.zh_text = stripAgentPhones(stripPromptEcho(listing.zh_text ?? ''));
       const mapPoint = parseMapCoords(col(r, FS.MAP_COORDS));
       // The strongest clue (pin, building, street, ward) decides district and ward; the sheet's AI district is the last resort.
-      if (geoLadderOn()) {
-        const at = resolveLocation({ title, text: listing.text, district: listing.district, mapPoint });
-        listing.district = at.district;
-        listing.neighborhood = at.neighborhood;
-      }
+      applyLadder(listing, mapPoint);
       Object.assign(listing, placeListing({ ...listing, mapPoint }) ?? {});
       warnIfBadData(listing, 'For Sale');
       return listing;

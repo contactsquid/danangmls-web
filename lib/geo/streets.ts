@@ -48,7 +48,7 @@ export function extractStreets(text: string): { name: string; key: string; index
 }
 
 /** Words that mark the next place as nearby rather than the property's own address. */
-export const NEAR_BEFORE = /(?:near|close to|next to|opposite|across from|behind|within|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|\d+\s*(?:m|km|meters?|min(?:ute)?s?)\s*(?:from|to)|gần|cạnh|đối diện)\s*(?:the\s+)?$/i;
+export const NEAR_BEFORE = /(?<![a-z])(?:near|close to|next to|opposite|across from|behind|within\s+\d+(?:\.\d+)?\s*(?:m|km|meters?|min(?:ute)?s?)(?:\s+(?:of|from|to))?|access to|parallel to|connects? to|connecting to|leading to|drive (?:to|from)|driving (?:to|from)|ride (?:to|from)|by (?:motor)?bike to|away from|walk(?:ing)?(?: distance)? (?:to|from)|minutes? (?:walk )?(?:to|from)|steps (?:to|from)|\d+\s*(?:m|km|meters?|min(?:ute)?s?)\s*(?:from|to)|gần|cạnh|đối diện)\s*(?:the\s+)?$/i;
 // Same phrases with diacritics folded, for text already run through normalizeName.
 const NEAR_BEFORE_FOLDED = /(?<![a-z])(?:gan|canh|doi dien)\s*$/;
 
@@ -59,4 +59,4 @@ export function isNearMention(text: string, index: number): boolean {
 }
 
 /** Words that mark a place as something seen or faced, not where the property is ("view of the Hyatt"). */
-export const VIEW_BEFORE = /(?:view(?:s)?\s+(?:of|to|toward|towards|over)|overlook(?:s|ing)?|facing|toward(?:s)?|in front of|across|from|view|nhìn ra|hướng)\s*(?:the\s+)?$/i;
+export const VIEW_BEFORE = /(?<![a-z])(?:view(?:s)?\s+(?:of|to|toward|towards|over)|overlook(?:s|ing)?|facing|toward(?:s)?|in front of|across|from|view|nhìn ra|hướng)\s*(?:the\s+)?$/i;
