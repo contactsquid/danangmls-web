@@ -59,6 +59,6 @@ export const POPULAR_BUILDINGS: BuildingDef[] = [
   { name: 'Wyndham Golden Bay',         pattern: /golden\s*bay/i,                    search: 'Golden Bay' },
   { name: 'The Ori Garden',             pattern: /\bori\s+garden\b/i,               search: 'Ori Garden' },
   // Added 2026-12-17 from Blake's addresses (pins in lib/geo/placement.ts MAP_LANDMARKS). Masteri Rivera is the only Masteri in Da Nang (Blake).
-  { name: 'Masteri Rivera',             pattern: /\bmasteri\b/i,                    search: 'Masteri' },
+  { name: 'Masteri Rivera',             pattern: /\bmasteri(?:se)?\b/i,                    search: 'Masteri' },
   { name: 'Sun Ponte Residence',        pattern: /\bsun\s*ponte\b/i,                search: 'Sun Ponte' },
 ];

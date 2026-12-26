@@ -105,7 +105,7 @@ export const MAP_LANDMARKS: { name: string; pattern: RegExp; at: LatLng; spreadM
   // Beach only: plain "Nguyen Tat Thanh" is a long street, so it never matches here.
   { name: 'Nguyen Tat Thanh Beach', pattern: /nguy[eêễ]n\s*t[aáấ]t\s*thanh\s*beach|beach\s*(?:on|at|of)?\s*nguy[eêễ]n\s*t[aáấ]t\s*thanh|b[aãạ]i\s*bi[eêể]n\s*nguy[eêễ]n\s*t[aáấ]t\s*th[aàạ]nh/i, at: [16.07719, 108.17589], spreadM: 150, near: true, address: 'Bãi biển Nguyễn Tất Thành, Thanh Khê, Đà Nẵng' },
   // Confirmed buildings (Blake, 2026-12-17)
-  { name: 'Masteri Rivera', pattern: /\bmasteri\b/i, at: [16.03269, 108.22917], spreadM: 40, address: 'Trần Đăng Ninh / Nguyễn Lộ Trạch, Hòa Cường, Đà Nẵng', trustOverDistrict: true , phase2: true },
+  { name: 'Masteri Rivera', pattern: /\bmasteri(?:se)?\b/i, at: [16.03269, 108.22917], spreadM: 40, address: 'Trần Đăng Ninh / Nguyễn Lộ Trạch, Hòa Cường, Đà Nẵng', trustOverDistrict: true , phase2: true },
   { name: 'Sun Ponte Residence', pattern: /\bsun\s*ponte\b/i, at: [16.05817, 108.23076], spreadM: 40, address: '436 Trần Hưng Đạo, An Hải, Đà Nẵng', trustOverDistrict: true , phase2: true },
   { name: 'Capital Square', pattern: /\bcapital\s*square\b/i, at: [16.06865, 108.22892], spreadM: 40, address: '343 Trần Hưng Đạo, An Hải, Đà Nẵng', trustOverDistrict: true , phase2: true },
   { name: 'Sun Symphony Residence', pattern: /\bsun\s*symphony\b|\bsymphony\s+(?:residence|s[12]\b|building|tower)/i, at: [16.08531, 108.22806], spreadM: 60, address: 'Trần Hưng Đạo, Sơn Trà, Đà Nẵng (Plus Code 36PH+46)', trustOverDistrict: true , phase2: true },
