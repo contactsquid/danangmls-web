@@ -12,6 +12,8 @@ export interface BuildingDef {
   image?: string;
   /** 1200x630 crop of the same photo for og:image. */
   ogImage?: string;
+  /** Villa/house communities (One River): house listings link to the building page too. */
+  houses?: boolean;
 }
 
 /** URL slug for a building page: "Sam Towers" -> "sam-towers". */
@@ -39,7 +41,7 @@ export const POPULAR_BUILDINGS: BuildingDef[] = [
   { name: 'Wyndham Soleil',             pattern: /soleil|wyndham(?!\s*(?:da\s*nang\s*|danang\s*)?golden)/i, search: 'Soleil' },
   { name: 'Times Square FUTA Residence',pattern: /times\s*square|futa\s*residence/i, search: 'Times Square FUTA' },
   { name: 'Muong Thanh',                pattern: /m[ưu][ờo]ng\s+thanh/i,             search: 'Muong Thanh' },
-  { name: 'One River',                  pattern: /one\s+river/i,                      search: 'One River' },
+  { name: 'One River',                  pattern: /one\s+river/i,                      search: 'One River', houses: true },
   { name: 'Alphanam Luxury',            pattern: /alphanam/i,                         search: 'Alphanam' },
   { name: 'Cora Tower',                 pattern: /cora\s+tower/i,                     search: 'Cora' },
   { name: 'Blooming Tower',             pattern: /blooming/i,                         search: 'Blooming' },

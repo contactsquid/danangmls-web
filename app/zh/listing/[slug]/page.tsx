@@ -157,7 +157,8 @@ export default async function ZHListingPage({ params }: Props) {
 
   const addr = await getAddressForListing(listing.slug);
   // Apartments link to their building record even when active: the building is public, the unit is not.
-  const bdef = canonicalType(listing.type, listing.forSale) === 'Apartment' ? POPULAR_BUILDINGS.find(b => buildingMatches(b, listing!)) : undefined;
+  const isApt = canonicalType(listing.type, listing.forSale) === 'Apartment';
+  const bdef = POPULAR_BUILDINGS.find(b => (isApt || b.houses) && buildingMatches(b, listing!));
   const sameKind = bdef ? listings.filter(l => buildingMatches(bdef, l) && Boolean(l.forSale) === Boolean(listing!.forSale)) : [];
   const building = bdef && listings.filter(l => buildingMatches(bdef, l)).length >= BUILDING_PAGE_MIN_LISTINGS
     // No building-record link on /zh: /apartmentdetails has no Chinese page yet, and the zh
