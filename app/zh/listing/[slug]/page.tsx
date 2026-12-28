@@ -169,7 +169,7 @@ export default async function ZHListingPage({ params }: Props) {
   // Property-history pages are English-only, so /zh does not link to them (zh links stay within /zh).
   const historyHref = undefined;
   // A posted address pins the map: exact from Blake's Maps link, else the street. The address itself is not shown.
-  if (addr?.geo) listing = { ...listing, geo: [addr.geo.lat, addr.geo.lng, addr.geo.precision], geoLabel: addr.geo.precision === 0 ? '' : (addr.geo.label || ''), geoArea: '' };
+  if (addr?.geo) listing = { ...listing, geo: [addr.geo.lat, addr.geo.lng, addr.geo.precision], geoLabel: '', geoArea: '' };
   return (
     <div className="bg-slate-50">
       <script
