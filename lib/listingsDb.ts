@@ -14,7 +14,7 @@ type Kind = 'rent' | 'sale';
 
 async function rest(path: string, extra: Record<string, string> = {}) {
   if (!URL_BASE || !KEY) throw new Error('Supabase env is not set');
-  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, ...extra }, next: { revalidate: 300 } });
+  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, ...extra }, next: { revalidate: 21600, tags: ['listings-db'] } });
   if (!res.ok) throw new Error(`listings ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return res;
 }

@@ -39,7 +39,7 @@ async function loadChannels(): Promise<ChannelMap> {
       // That exact combination took the site down once already this month.
       // lib/redirects.ts can use no-store only because it runs in Proxy, not a page.
       // Freshness is unaffected: the module-memory cache above is the real TTL.
-      const res = await fetch(CHANNELS_URL, { next: { revalidate: 300 } });
+      const res = await fetch(CHANNELS_URL, { next: { revalidate: 21600 } });
       if (res.ok) {
         const j = (await res.json()) as Record<string, unknown>;
         for (const [phone, list] of Object.entries(j ?? {})) {
@@ -100,7 +100,7 @@ async function loadFallbacks() {
     const next = new Map<string, { p?: string; m?: string }>();
     try {
       // revalidate, never no-store: see the note in loadChannels().
-      const res = await fetch(FALLBACKS_URL, { next: { revalidate: 300 } });
+      const res = await fetch(FALLBACKS_URL, { next: { revalidate: 21600 } });
       if (res.ok) {
         const j = (await res.json()) as Record<string, { p?: unknown; m?: unknown }>;
         for (const [url, e] of Object.entries(j ?? {})) {

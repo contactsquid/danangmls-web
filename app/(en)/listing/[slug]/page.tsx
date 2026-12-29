@@ -78,7 +78,7 @@ export async function generateStaticParams() {
 // first visited by a stale instance) gets ISR-cached same as a hit, silently
 // 404ing new listings for up to the full revalidate window. 5 min caps the damage
 // instead of 1hr. See danang-listing-404-cache-race.md.
-export const revalidate = 300;
+export const revalidate = 21600; // 6h (was 300: Vercel ISR-write cost, 2026-12-29). Edits go live instantly via /api/revalidate (sheet-to-r2.js) + the sync cron.
 
 export default async function ListingPage({ params }: Props) {
   const { slug } = await params;

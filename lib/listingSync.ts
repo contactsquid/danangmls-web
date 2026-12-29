@@ -82,7 +82,7 @@ function rowOf(raw: Listing, kind: Kind) {
 export interface SyncReport {
   city: string; dryRun: boolean;
   rentSeen: number; saleSeen: number; duplicateSlugs: number;
-  unchanged: number; upserted: number; unlisted: number; aborted?: string;
+  unchanged: number; upserted: number; unlisted: number; aborted?: string; changedSlugs?: string[];
 }
 
 export async function syncListings({ dryRun = false } = {}): Promise<SyncReport> {
@@ -119,6 +119,7 @@ export async function syncListings({ dryRun = false } = {}): Promise<SyncReport>
     return !e || e.hash !== r.content_hash || !e.listed;
   });
   report.unchanged = rows.size - changed.length;
+  report.changedSlugs = changed.map(r => r.slug);
   const toUnlist = [...existing.entries()].filter(([slug, e]) => e.listed && !rows.has(slug)).map(([slug]) => slug);
   const listedNow = [...existing.values()].filter(e => e.listed).length;
 

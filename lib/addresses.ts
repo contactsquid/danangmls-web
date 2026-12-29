@@ -9,7 +9,7 @@ const INDEX_URL = 'https://images.danang.homes/addresses/index.json';
 
 async function loadIndex(): Promise<Record<string, unknown>> {
   try {
-    const res = await fetch(INDEX_URL, { next: { revalidate: 300 } });
+    const res = await fetch(INDEX_URL, { next: { revalidate: 21600 } });
     if (res.ok) return (await res.json()) as Record<string, unknown>;
   } catch { /* best-effort: a miss just 404s the address page */ }
   return {};

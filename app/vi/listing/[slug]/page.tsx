@@ -89,7 +89,7 @@ export async function generateStaticParams() {
 // cache + in-flight de-dup), so caching these pages is safe.
 // Lowered 3600 -> 300 (2026-08-13): see app/listing/[slug]/page.tsx — caps how
 // long a wrongly-cached notFound() on a brand-new listing can persist.
-export const revalidate = 300;
+export const revalidate = 21600; // 6h (was 300: Vercel ISR-write cost, 2026-12-29). Edits go live instantly via /api/revalidate (sheet-to-r2.js) + the sync cron.
 
 export default async function ViListingPage({ params }: Props) {
   const { slug } = await params;
