@@ -9,6 +9,7 @@ import { resolveFacet, isVilla } from '@/lib/facets';
 import { POPULAR_BUILDINGS } from '@/lib/buildingDefs';
 import ListingCard from './ListingCard';
 import { useLanguage } from './LanguageProvider';
+import { useIsAdmin } from './Admin3D';
 import { localizeType, localizeDistrict, priceLow } from '@/lib/price';
 import { SITE_CITY, cityJumpUrl, jumpCities } from '@/lib/cityJump';
 
@@ -19,6 +20,9 @@ const ListingsMap = dynamic(() => import('./ListingsMap'), {
   ssr: false,
   loading: () => <div className="w-full h-[70vh] min-h-[420px] rounded-2xl bg-slate-100 animate-pulse" />,
 });
+
+// Internal 3D map, Da Nang only and admins only (danangmls.com is the one site that has it).
+const Admin3D = dynamic(() => import('./Admin3D'), { ssr: false });
 
 const isStudioListing = (l: Listing) => {
   const d = bedroomsDisplay(l.type, l.bedrooms);
@@ -96,11 +100,12 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
     () => new URLSearchParams(window.location.search).get('view') === 'map',
     () => false,
   );
-  const [viewChoice, setView] = useState<'list' | 'map' | null>(null);
+  const [viewChoice, setView] = useState<'list' | 'map' | '3d' | null>(null);
+  const isAdmin = useIsAdmin();
   const view = viewChoice ?? (urlWantsMap ? 'map' : 'list');
   // ?view=map makes the map shareable. replaceState: no history entry per toggle,
   // and the canonical URL (server-rendered) is untouched.
-  const chooseView = (v: 'list' | 'map') => {
+  const chooseView = (v: 'list' | 'map' | '3d') => {
     setView(v);
     try {
       const u = new URL(window.location.href);
@@ -329,10 +334,10 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
           )}
 
           <div className="inline-flex rounded-lg border border-slate-200 overflow-hidden text-sm" role="group">
-            {(['list', 'map'] as const).map(v => (
+            {(isAdmin ? ['list', 'map', '3d'] as const : ['list', 'map'] as const).map(v => (
               <button key={v} type="button" onClick={() => chooseView(v)} aria-pressed={view === v}
                 className={`px-3 py-2 font-medium transition-colors ${view === v ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>
-                {v === 'list' ? t.mapList : t.mapMap}
+                {v === 'list' ? t.mapList : v === 'map' ? t.mapMap : '3D'}
               </button>
             ))}
           </div>
@@ -353,7 +358,9 @@ export default function ListingsGrid({ listings, types, districts, mode = 'rent'
           <button onClick={clearAll} className="mt-3 text-blue-600 text-sm hover:underline">{t.clearFilters}</button>
         </div>
       ) : view === 'map' ? (
-        <ListingsMap listings={filtered} mode={mode} district={distFilter} neighborhood={hoodFilter} />
+        <ListingsMap listings={filtered} mode={mode} district={distFilter} neighborhood={hoodFilter} isAdmin={isAdmin} />
+      ) : view === '3d' && isAdmin ? (
+        <Admin3D listings={filtered} mode={mode} district={distFilter} />
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">

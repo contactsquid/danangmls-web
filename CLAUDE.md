@@ -16,6 +16,12 @@
   city site (Saigon/Hanoi/Da Nang) or to lotusmls. lotusmls never links back to the city sites.
 - Rentals under $1,000/month show the agent's own contact (Vy's if none); $1,000 and over show Vy (lib/agentContact.ts).
 
+## Internal 3D map (admins only, danangmls.com only: do NOT mirror to the other city sites)
+- `/admin/3d-map` (+ `/pins`) checks `is_admin` on the server (`lib/map3d.ts`), then hands out 6-hour signed links to the PRIVATE
+  Supabase bucket `internal-3d`. The map itself is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh`
+  (no site deploy needed). New area = add it there AND to `lib/areas3d.ts`.
+- `ListingsGrid.tsx` / `ListingsMap.tsx` differ from the sibling sites only by the admin "3D" button and popup link.
+
 ## Before you start
 - Claim the folder on the shared task board before changing anything:
   `node ~/.openclaw/scripts/coda-board.js claim danangmls-web "<what>"`. If it is REFUSED, another session is working here:
