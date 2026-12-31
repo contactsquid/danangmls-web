@@ -5,6 +5,7 @@ import { getAddressForListing } from './addresses';
 import { createAdminClient } from './supabase/server';
 import { getOwnProfile } from './agents';
 import { getForSaleListings, getListings } from './sheets';
+import { sameHome } from './map3dHomes';
 import type { Listing } from './types';
 
 // The public 3D map (Blake, 2026-12-31). Anyone may explore it; it holds NO property pins.
@@ -55,16 +56,21 @@ export async function validHomeKey(slug: string, k: string): Promise<boolean> {
   const got = Buffer.from(k), want = Buffer.from(await linkKey(slug));
   return got.length === want.length && timingSafeEqual(got, want);
 }
-export const homeLink = async (slug: string): Promise<string> =>
-  `https://danangmls.com/3d-map?home=${encodeURIComponent(slug)}&k=${await linkKey(slug)}`;
+/** The private link for a listing. All listings of one modeled home get the same link. */
+export async function homeLink(slug: string): Promise<string> {
+  const [first] = sameHome((await map3dManifest()).homes, slug);
+  return `https://danangmls.com/3d-map?home=${encodeURIComponent(first)}&k=${await linkKey(first)}`;
+}
 
 export interface Home3d { listing: Listing; lat: number; lng: number; exact: boolean; area: string | null; villa?: { villa: string; lot: [number, number, number]; tour: string } }
 /** Where a live listing stands on the map. exact = a modeled villa, or a real Google Maps pin (Blake's post, or the agent's own link). */
 export async function home3d(slug: string): Promise<Home3d | null> {
   const [rent, sale, m] = await Promise.all([getListings(), getForSaleListings(), map3dManifest()]);
-  const listing = rent.find(l => l.slug === slug) ?? sale.find(l => l.slug === slug);
+  // A modeled home stays on the map while any of its listings is live, so a link already sent outlives one expired post.
+  let listing: Listing | undefined;
+  for (const s of [slug, ...sameHome(m.homes, slug)]) if ((listing = rent.find(l => l.slug === s) ?? sale.find(l => l.slug === s))) break;
   if (!listing) return null;
-  const villa = m.homes[slug];
+  const villa = Object.hasOwn(m.homes, slug) ? m.homes[slug] : undefined;
   if (villa) {
     const lat = 16.06 - villa.lot[1] / KZ, lng = 108.24 + villa.lot[0] / KX;
     return { listing, lat, lng, exact: true, area: area3dAt(m.areas, lat, lng), villa };

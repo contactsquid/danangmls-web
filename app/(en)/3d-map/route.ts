@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
         homeArea = h.area;
         home = {
           s: slug, la: h.lat, lo: h.lng, exact: h.exact, p: l.price.replace('/month', '/mo') || 'Ask price', t: l.title,
-          b: bedroomsLabel(l.type, l.bedrooms, t) || '', w: h.exact ? '' : locationLine(l, 'en', t), i: l.images[0] || '', u: `/listing/${slug}`,
+          b: bedroomsLabel(l.type, l.bedrooms, t) || '', w: h.exact ? '' : locationLine(l, 'en', t), i: l.images[0] || '', u: `/listing/${l.slug}`,
           ...(h.villa && { villa: h.villa.villa, lot: h.villa.lot, h: h.villa.tour }),
         };
       } else notice = h ? 'That home is in a part of the city that is not on the map yet.' : 'That home is no longer listed.';
