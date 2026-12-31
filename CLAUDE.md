@@ -25,6 +25,8 @@
   full house number + street (`lib/addressSearch.ts`). Never make it answer partial addresses: agents hide addresses from other agents.
 - The map is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh` (no site deploy needed). Map files: public Supabase
   bucket `map-3d`. Manifest with villa positions: PRIVATE bucket `internal-3d`, never send it to the browser whole.
+- Walk-in villas and private previews open at `/3d-map/view/<id>` (`lib/map3dPage.ts`), written by danang-game `scripts/private-page.mjs`.
+  Everything for the 3D map stays on danangmls.com; never publish any of it on danang.homes, including its images.danang.homes storage address.
 
 ## Before you start
 - Claim the folder on the shared task board before changing anything:
