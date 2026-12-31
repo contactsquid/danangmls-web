@@ -16,11 +16,14 @@
   city site (Saigon/Hanoi/Da Nang) or to lotusmls. lotusmls never links back to the city sites.
 - Rentals under $1,000/month show the agent's own contact (Vy's if none); $1,000 and over show Vy (lib/agentContact.ts).
 
-## Internal 3D map (admins only, danangmls.com only: do NOT mirror to the other city sites)
-- `/admin/3d-map` (+ `/pins`) checks `is_admin` on the server (`lib/map3d.ts`), then hands out 6-hour signed links to the PRIVATE
-  Supabase bucket `internal-3d`. The map itself is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh`
-  (no site deploy needed). New area = add it there AND to `lib/areas3d.ts`.
-- `ListingsGrid.tsx` / `ListingsMap.tsx` differ from the sibling sites only by the admin "3D" button and popup link.
+## 3D map (`/3d-map`)
+- Public but unlisted and noindex until Blake says otherwise: not in the menu, sitemap or other city sites. **It never shows property pins.**
+- A home appears only through its private link `/3d-map?home=<slug>&k=<key>`; the key is an HMAC (`MAP3D_LINK_SECRET`; changing it kills every
+  link already sent). Only admins can get one: `/3d-map/link` checks `is_admin`, shown in the admin box on listing pages (`Admin3dLink`).
+- Search: places, buildings, streets and house numbers are a public file; property pages come from `/3d-map/find`, which answers only for a
+  full house number + street (`lib/addressSearch.ts`). Never make it answer partial addresses: agents hide addresses from other agents.
+- The map is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh` (no site deploy needed). Map files: public Supabase
+  bucket `map-3d`. Manifest with villa positions: PRIVATE bucket `internal-3d`, never send it to the browser whole.
 
 ## Before you start
 - Claim the folder on the shared task board before changing anything:

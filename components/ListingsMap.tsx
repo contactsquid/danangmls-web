@@ -11,7 +11,6 @@ import { pointAllowed, wardGeometry, wardKey } from '@/lib/geo/areas';
 import { DISTRICT_BOUNDARIES } from '@/lib/districtBoundaries';
 import { localizedTitle } from '@/lib/price';
 import { pinHtml, popupHtml, POPUP_OPTIONS } from '@/lib/mapMarkers';
-import { area3dAt } from '@/lib/areas3d';
 import { addBasemap, MAP_MAX_ZOOM } from '@/lib/mapTiles';
 
 // Map view for ListingsGrid. Loaded with next/dynamic (ssr: false) so list-view
@@ -28,15 +27,11 @@ const CELL_PX = 72;
 const MAX_NUDGE_PX = 90;
 
 
-export default function ListingsMap({ listings, mode, district = '', neighborhood = '', isAdmin = false }: {
+export default function ListingsMap({ listings, mode, district = '', neighborhood = '' }: {
   listings: Listing[]; mode: 'rent' | 'sale';
   /** The grid's district / neighborhood filters: their outline is drawn on the map. */
   district?: string; neighborhood?: string;
-  /** Admins get a "See it in 3D" link in the popup of homes inside a built 3D area. */
-  isAdmin?: boolean;
 }) {
-  const adminRef = useRef(isAdmin);
-  useEffect(() => { adminRef.current = isAdmin; }, [isAdmin]);
   const { lang, t } = useLanguage();
   const elRef = useRef<HTMLDivElement>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -94,8 +89,7 @@ export default function ListingsMap({ listings, mode, district = '', neighborhoo
         keyboard: true,
         title: localizedTitle(l, lang),
       });
-      m.bindPopup(() => popupHtml(l, lang, t) + (adminRef.current && area3dAt(l.geo)
-        ? `<a class="d3" href="/admin/3d-map?l=${encodeURIComponent(l.slug)}" target="_blank" rel="noopener">See it in 3D</a>` : ''), POPUP_OPTIONS);
+      m.bindPopup(() => popupHtml(l, lang, t), POPUP_OPTIONS);
       // The open listing's tag turns dark, so you can see which pin the card belongs to.
       m.on('popupopen', () => m.getElement()?.classList.add('sel'));
       m.on('popupclose', () => m.getElement()?.classList.remove('sel'));

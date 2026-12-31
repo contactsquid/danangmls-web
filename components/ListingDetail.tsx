@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { bedroomsLabel, bedroomsViPhrase, bedroomsDetail } from '@/lib/propertyTypes';
 import AdminFbLinkPanel from './AdminFbLinkPanel';
+import Admin3dLink from './Admin3dLink';
 import ListingMapSection from './ListingMapSection';
 import Carousel from './Carousel';
 import ListingCard from './ListingCard';
@@ -319,6 +320,8 @@ export default function ListingDetail({ listing, archived = false, similarListin
               to public visitors — postUrl is an internal Facebook group link.
               Resolved client-side; see AdminFbLinkPanel for why. */}
           {listing.postUrl && <AdminFbLinkPanel postUrl={listing.postUrl} />}
+          {/* Admin-only: this home's private 3D street link, to send to a customer. */}
+          <Admin3dLink slug={listing.slug} />
 
           {/* Contact.
               Sub-floor rentals (< 30,000,000 ₫/mo) route to the agent who holds the

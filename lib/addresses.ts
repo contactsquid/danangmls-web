@@ -55,6 +55,15 @@ export async function getAddressForListing(listingSlug: string): Promise<(Addres
   return null;
 }
 
+/** The one property whose address matches exactly (used by the 3D map's search), or null. */
+export async function findAddress(match: (address: string) => boolean): Promise<(AddressEntry & { addrSlug: string }) | null> {
+  for (const [addrSlug, raw] of Object.entries(await loadIndex() as Record<string, RawEntry>)) {
+    const e = normalize(raw);
+    if (e && match(e.address)) return { ...e, addrSlug };
+  }
+  return null;
+}
+
 export async function allAddressSlugs(): Promise<string[]> {
   return Object.keys(await loadIndex());
 }

@@ -166,9 +166,9 @@ export default function AccountMenu({ lang }: { lang: Lang }) {
               {t.adminLink}
             </Link>
           )}
-          {/* A plain link: /admin/3d-map is a full-screen document outside the site layout. */}
+          {/* A plain link: /3d-map is a full-screen document outside the site layout. */}
           {shown.is_admin && (
-            <a href="/admin/3d-map" role="menuitem" className={`${itemClass} text-blue-700`}>3D map</a>
+            <a href="/3d-map" role="menuitem" className={`${itemClass} text-blue-700`}>3D map</a>
           )}
 
           {/* Sign-out goes through the server action so the httpOnly auth cookies
