@@ -56,6 +56,9 @@ export async function validHomeKey(slug: string, k: string): Promise<boolean> {
   const got = Buffer.from(k), want = Buffer.from(await linkKey(slug));
   return got.length === want.length && timingSafeEqual(got, want);
 }
+/** A visitor's IP address as a keyed hash, so unique visitors can be counted without storing addresses. */
+export const mapVisitor = async (ip: string): Promise<string> =>
+  createHmac('sha256', (await map3dManifest()).secret).update(`visit:${ip}`).digest('base64url').slice(0, 22);
 /** The private link for a listing. All listings of one modeled home get the same link. */
 export async function homeLink(slug: string): Promise<string> {
   const [first] = sameHome((await map3dManifest()).homes, slug);

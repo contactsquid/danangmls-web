@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
     // Modeled homes are left out of the file list unless this link is for one.
     const files = home?.villa ? m.files : Object.fromEntries(Object.entries(m.files).filter(([n]) => !n.startsWith('homes/')));
     // "<" is escaped so nothing in the config can close the script tag.
-    const boot = `<script>window.MAP3D=${JSON.stringify({ area, home, homeArea, notice, event, find: '/3d-map/find', files }).replace(/</g, '\\u003c')}</script>`;
+    const boot = `<script>window.MAP3D=${JSON.stringify({ area, home, homeArea, notice, event, find: '/3d-map/find', files }).replace(/</g, '\\u003c')}${event ? ";navigator.webdriver||navigator.sendBeacon?.('/3d-map/visit')" : ''}</script>`;
     const html = event && m.files['tex/nye.jpg'] ? m.html.replace(/<title>.*?<\/title>/, () => NYE_HEAD(m.files['tex/nye.jpg'])) : m.html;
     const body = html.replace('<script type="module" src="game.js"></script>', () => `${boot}<script type="module" crossorigin src="${m.files['game.js']}"></script>`);
     return new NextResponse(body, { headers: { ...HEADERS, 'Content-Type': 'text/html; charset=utf-8' } });
