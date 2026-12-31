@@ -18,8 +18,8 @@
 
 ## 3D map (`/3d-map`)
 - Public but unlisted and noindex until Blake says otherwise: not in the menu, sitemap or other city sites. **It never shows property pins.**
-- A home appears only through its private link `/3d-map?home=<slug>&k=<key>`; the key is an HMAC (`MAP3D_LINK_SECRET`; changing it kills every
-  link already sent). Only admins can get one: `/3d-map/link` checks `is_admin`, shown in the admin box on listing pages (`Admin3dLink`).
+- A home appears only through its private link `/3d-map?home=<slug>&k=<key>`; the key is an HMAC whose secret is in the private manifest
+  (changing it kills every link already sent). Only admins can get one: `/3d-map/link` checks `is_admin`, shown in the admin box on listing pages (`Admin3dLink`).
 - Search: places, buildings, streets and house numbers are a public file; property pages come from `/3d-map/find`, which answers only for a
   full house number + street (`lib/addressSearch.ts`). Never make it answer partial addresses: agents hide addresses from other agents.
 - The map is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh` (no site deploy needed). Map files: public Supabase

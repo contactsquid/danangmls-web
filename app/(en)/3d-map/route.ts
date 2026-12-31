@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     const t = translations.en;
     let area = q.get('area') || '';
     let home, homeArea: string | null = null, notice: string | undefined;
-    if (slug && validHomeKey(slug, q.get('k') || '')) {
+    if (slug && await validHomeKey(slug, q.get('k') || '')) {
       const h = await home3d(slug);
       if (h?.area) {
         const l = h.listing;

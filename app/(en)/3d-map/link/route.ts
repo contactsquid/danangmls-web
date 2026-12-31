@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get('slug') || '';
   try {
     const h = await home3d(slug);
-    const url = h?.area ? homeLink(slug) : null;
+    const url = h?.area ? await homeLink(slug) : null;
     return NextResponse.json(url ? { url, exact: h!.exact, tour: h!.villa?.tour ?? null } : { url: null }, { headers: HEADERS });
   } catch (e) {
     console.error('[3d-map link]', e);

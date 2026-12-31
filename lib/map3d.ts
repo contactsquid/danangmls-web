@@ -14,6 +14,7 @@ import type { Listing } from './types';
 type Box = [west: number, east: number, north: number, south: number]; // meters from 16.060,108.240 (x east, z south)
 interface Manifest {
   html: string;
+  secret: string; // signs the private home links
   files: Record<string, string>;
   areas: Record<string, { name: string; box: Box }>;
   homes: Record<string, { villa: string; lot: [number, number, number]; tour: string }>;
@@ -48,19 +49,14 @@ export function area3dAt(areas: Manifest['areas'], lat: number, lng: number): st
   return best;
 }
 
-const linkKey = (slug: string): string | null => {
-  const secret = process.env.MAP3D_LINK_SECRET;
-  return secret ? createHmac('sha256', secret).update(slug).digest('base64url').slice(0, 16) : null;
-};
-export function validHomeKey(slug: string, k: string): boolean {
-  const want = linkKey(slug);
-  if (!want || k.length !== want.length) return false;
-  return timingSafeEqual(Buffer.from(k), Buffer.from(want));
+const linkKey = async (slug: string): Promise<string> =>
+  createHmac('sha256', (await map3dManifest()).secret).update(slug).digest('base64url').slice(0, 16);
+export async function validHomeKey(slug: string, k: string): Promise<boolean> {
+  const got = Buffer.from(k), want = Buffer.from(await linkKey(slug));
+  return got.length === want.length && timingSafeEqual(got, want);
 }
-export const homeLink = (slug: string): string | null => {
-  const k = linkKey(slug);
-  return k && `https://danangmls.com/3d-map?home=${encodeURIComponent(slug)}&k=${k}`;
-};
+export const homeLink = async (slug: string): Promise<string> =>
+  `https://danangmls.com/3d-map?home=${encodeURIComponent(slug)}&k=${await linkKey(slug)}`;
 
 export interface Home3d { listing: Listing; lat: number; lng: number; exact: boolean; area: string | null; villa?: { villa: string; lot: [number, number, number]; tour: string } }
 /** Where a live listing stands on the map. exact = a modeled villa, or a real Google Maps pin (Blake's post, or the agent's own link). */
