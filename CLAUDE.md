@@ -23,6 +23,8 @@
   Several listings of the same modeled home share ONE link (`lib/map3dHomes.ts`): add each slug to danang-game `data/villas.json` with the same id, after the first.
 - Search: places, buildings, streets and house numbers are a public file; property pages come from `/3d-map/find`, which answers only for a
   full house number + street (`lib/addressSearch.ts`). Never make it answer partial addresses: agents hide addresses from other agents.
+- "Live here?" card: `/3d-map/rents?x=&z=` (`lib/map3dRents.ts`) answers with median rents of 8+ homes around a 500 m grid cell, never single homes.
+  Shared spots are `/3d-map?at=x,z,yaw,pitch,distance,time`; link previews use `tex/og-<area>.jpg` from danang-game `scripts/og.mjs`.
 - The map is built in `~/projects/danang-game` and uploaded with its `scripts/publish.sh` (no site deploy needed). Map files: public Supabase
   bucket `map-3d`. Manifest with villa positions: PRIVATE bucket `internal-3d`, never send it to the browser whole.
 - Walk-in villas and private previews open at `/3d-map/view/<id>` (`lib/map3dPage.ts`), written by danang-game `scripts/private-page.mjs`.
